@@ -59,8 +59,10 @@ gaia-skill-tree/
 ├── intake/                  ← Skill proposals submitted by gaia push
 ├── skills/                  ← GENERATED skill pages
 ├── users/                   ← Personal skill trees by GitHub username
+├── src/gaia_cli/            ← Python package source for the gaia CLI (pip-installable)
+├── pyproject.toml           ← Package metadata and optional dependencies ([embeddings])
 ├── scripts/                 ← Validation and projection scripts
-├── plugin/                  ← CLI source (gaia command)
+├── plugin/                  ← TypeScript wrapper + GitHub Action
 ├── mcp-server/              ← TypeScript MCP server
 ├── schema/                  ← JSON Schema definitions
 ├── docs/                    ← Design docs + tutorial page
