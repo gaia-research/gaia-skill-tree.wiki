@@ -10,8 +10,8 @@ The registry has two layers:
 
 | Layer | Location | What it is |
 |---|---|---|
-| **Generic** | `graph/gaia.json` | Abstract skill definition — vendor-agnostic, evidence-backed |
-| **Named** | `graph/named/{contributor}/{skill}.md` | Real implementation by a named contributor |
+| **Generic** | `registry/gaia.json` | Abstract skill definition — vendor-agnostic, evidence-backed |
+| **Named** | `registry/named/{contributor}/{skill}.md` | Real implementation by a named contributor |
 
 A named skill is always linked to a generic skill via `genericSkillRef`. Many named skills can map to the same generic skill — they form a **bucket**.
 
@@ -24,48 +24,39 @@ Each generic skill has a bucket of named implementations. The first contributor 
 ```
 generic: autonomous-debug
   └── bucket:
-        ├── devin-ai/autonomous-swe  (origin: true, level: III)
-        └── your-name/my-debugger   (origin: false, level: II)
+        ├── devin-ai/autonomous-swe  (origin: true, level: 3★)
+        └── your-name/my-debugger   (origin: false, level: 2★)
 ```
 
-`graph/named/index.json` is the generated index of all buckets, keyed by `genericSkillRef`.
+`registry/named-skills.json` is the generated index of all buckets, keyed by `genericSkillRef`.
+
+---
+
+## Browsing Named Skills
+
+```bash
+gaia skills list
+gaia skills search "autonomous research"
+gaia skills info karpathy/autoresearch
+```
 
 ---
 
 ## Installing a Named Skill
 
 ```bash
-gaia install karpathy/autoresearch
+gaia skills install karpathy/autoresearch
+gaia skills install karpathy/autoresearch --global   # install to ~/.gaia/skills/
+gaia skills install karpathy/autoresearch --local    # install to project .gaia/skills/
 ```
-
-This:
-1. Copies the skill file to the global cache (`~/.gaia/skills/karpathy/autoresearch.md`).
-2. Creates a reference in your repo (`.gaia/named-skills/karpathy/autoresearch.md` — symlink on Unix, file copy on Windows).
-3. Updates `.gaia/install-manifest.json` with the install record.
-
-```bash
-gaia install --list        # show all installed skills
-```
-
----
-
-## Syncing Installed Skills
-
-```bash
-gaia sync
-```
-
-Pulls the latest version of every installed named skill from the registry. Compares SHA-256 checksums and updates any changed files.
 
 ---
 
 ## Uninstalling
 
 ```bash
-gaia uninstall karpathy/autoresearch
+gaia skills uninstall karpathy/autoresearch
 ```
-
-Removes the repo reference and updates the manifest. The global cache is left intact.
 
 ---
 
@@ -73,24 +64,23 @@ Removes the repo reference and updates the manifest. The global cache is left in
 
 ### Prerequisite
 
-The generic skill must already be **awakened** (Level I in `gaia.json`). If it isn't, push it first with `gaia push`.
+The generic skill must already be **awakened** (1★ or above in `registry/gaia.json`). If it isn't, push it first with `gaia push`.
 
-### Step 1 — Promote from an intake batch
+### Step 1 — Propose from the registry
 
 ```bash
-gaia name intake/skill-batches/batch-abc.json 0 yourname/my-skill
+gaia propose web-search --target yourname/my-skill
 ```
 
-Arguments:
-- `batch-abc.json` — the intake batch file
-- `0` — 0-based index of the skill in `proposedSkills`
-- `yourname/my-skill` — your GitHub username and a slug for the skill
+Or interactively:
 
-This creates `graph/named/yourname/my-skill.md`.
+```bash
+gaia propose
+```
+
+This creates `registry/named/yourname/my-skill.md` with YAML frontmatter.
 
 ### Step 2 — Edit the generated file
-
-The generated file has this frontmatter:
 
 ```yaml
 ---
@@ -98,36 +88,35 @@ id: yourname/my-skill
 name: My Skill
 contributor: yourname
 origin: true            # true only if first in this bucket
-genericSkillRef: the-generic-skill-id
-status: named
-level: II               # II or above
+genericSkillRef: web-search
+status: awakened
+level: 2★               # 2★ or above
 description: A concrete implementation of X that does Y.
 links:
   github: https://github.com/yourname/my-skill-repo
-tags: [tag1, tag2]
-createdAt: 2026-04-29
-updatedAt: 2026-04-29
+createdAt: 2026-05-11
+updatedAt: 2026-05-11
 ---
 
 ## Overview
 ...
 ```
 
-Fill in a real description, add links to your implementation, and set tags.
+Fill in a real description and add links to your implementation. Contributors must always submit with `status: awakened`. Only reviewers may promote to `status: named`.
 
 ### Step 3 — Open a PR
 
-Push your branch and open a PR. CI will:
-- Validate the frontmatter against `schema/namedSkill.schema.json`.
-- Check that `genericSkillRef` resolves to a skill in `gaia.json`.
-- Confirm at most one `origin: true` per bucket.
-- Confirm `level` is II or above.
+Push your branch and open a PR. CI validates:
+- Frontmatter against `registry/schema/namedSkill.schema.json`
+- `genericSkillRef` resolves to a skill ID in `registry/gaia.json`
+- At most one `origin: true` per bucket
+- `level` is `2★` or above
 
 ---
 
 ## Named Skill File Format
 
-Full schema defined in `schema/namedSkill.schema.json`.
+Full schema: `registry/schema/namedSkill.schema.json`.
 
 | Field | Required | Type | Notes |
 |---|---|---|---|
@@ -135,24 +124,13 @@ Full schema defined in `schema/namedSkill.schema.json`.
 | `name` | ✓ | string | Display name, Title Case |
 | `contributor` | ✓ | string | GitHub username |
 | `origin` | ✓ | boolean | `true` = first in this bucket |
-| `genericSkillRef` | ✓ | string | Must match an ID in `gaia.json` |
-| `status` | ✓ | `awakened` or `named` | Use `named` for published implementations |
-| `level` | ✓ | `II`–`VI` | Level I is reserved for generic skills only |
+| `genericSkillRef` | ✓ | string | Must match an ID in `registry/gaia.json` |
+| `status` | ✓ | `awakened` or `named` | Contributors submit as `awakened`; reviewers promote to `named` |
+| `title` | — | string | Reviewer-assigned RPG epithet. Must not be set by contributors. |
+| `catalogRef` | — | string | Reviewer-assigned back-link to real skill catalog. Must not be set by contributors. |
+| `level` | ✓ | `2★`–`6★` | Minimum Named level; `0★`/`1★` is generic-only |
 | `description` | ✓ | string | At least 10 characters |
 | `links.github` | — | URI | Link to the implementation repo |
 | `links.docs` | — | URI | Link to documentation |
-| `tags` | — | string[] | Searchable tags |
 | `createdAt` | ✓ | date | ISO 8601 |
 | `updatedAt` | ✓ | date | ISO 8601 |
-
----
-
-## Searching Named Skills
-
-With embeddings installed:
-
-```bash
-gaia search "autonomous research paper synthesis"
-```
-
-Returns both generic skills and named implementations ranked by semantic similarity.

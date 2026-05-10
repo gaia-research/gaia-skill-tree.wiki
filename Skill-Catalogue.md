@@ -1,12 +1,14 @@
 # Skill Catalogue
 
-Complete list of all 78 canonical skills in `graph/gaia.json` v1.0.0.
+Complete list of canonical skills in `registry/gaia.json`.
+
+> The canonical source is always `registry/gaia.json` — if this page disagrees with that file, the file wins. All IDs use `kebab-case`. Skills in `registry/skills/` are generated and must never be edited directly.
 
 ---
 
-## Atomic Skills (49) — Intrinsic ○
+## Basic Skills ○
 
-These are the primitive building blocks. No prerequisites.
+Primitive building blocks. No prerequisites.
 
 | ID | Name | Description |
 |---|---|---|
@@ -62,9 +64,9 @@ These are the primitive building blocks. No prerequisites.
 
 ---
 
-## Composite Skills (22) — Extra Skill ◇
+## Extra Skills ◇
 
-These emerge from combining 2+ atomic (or composite) skills.
+Emerge from combining 2+ prerequisite skills.
 
 | ID | Name | Prerequisites |
 |---|---|---|
@@ -93,7 +95,7 @@ These emerge from combining 2+ atomic (or composite) skills.
 
 ---
 
-## Legendary Skills (7) — Ultimate Skill ◆
+## Ultimate Skills ◆
 
 The apex of the graph. Each requires strict evidence and 2 maintainer approvals.
 
@@ -106,11 +108,3 @@ The apex of the graph. Each requires strict evidence and 2 maintainer approvals.
 | `real-time-voice-assistant` | True Herald: Real-Time Voice Assistant | Voice Agent · Memory Manage · Plan and Execute |
 | `recursive-self-improvement` | True Sage: Recursive Self-Improvement | Autonomous Debug · Evaluate Output · Plan and Execute |
 | `scientific-discovery` | True Dragon: Autonomous Scientific Discovery | Hypothesis Generation · Research · Math Reason |
-
----
-
-## Notes
-
-- All IDs use `kebab-case`.
-- The canonical source is `graph/gaia.json` — if this page disagrees with that file, the file wins.
-- Skills in `skills/` are generated from `gaia.json` and should never be edited directly.

@@ -1,10 +1,10 @@
 # Schema Reference
 
-Authoritative field definitions for every JSON and Markdown schema in the repository. Canonical schema files live in `schema/`.
+Authoritative field definitions for every JSON and Markdown schema in the repository. Canonical schema files live in `registry/schema/`.
 
 ---
 
-## `graph/gaia.json` — Canonical Skill Graph
+## `registry/gaia.json` — Canonical Skill Graph
 
 The only file humans edit. Everything else is generated from it.
 
@@ -12,7 +12,7 @@ The only file humans edit. Everything else is generated from it.
 
 | Field | Type | Description |
 |---|---|---|
-| `version` | string | Semantic version of the graph (currently `"1.0.0"`) |
+| `version` | string | Semantic version of the graph |
 | `skills` | Skill[] | Array of all skill nodes |
 | `edges` | Edge[] | Explicit prerequisite edges (supplements `prerequisites` in each skill) |
 
@@ -22,39 +22,48 @@ The only file humans edit. Everything else is generated from it.
 {
   "id": "web-scrape",            // kebab-case, unique
   "name": "Web Scrape",          // Title Case display name
-  "type": "composite",           // "atomic" | "composite" | "legendary"
-  "level": "I",                  // "I" through "VI"
+  "type": "extra",               // "basic" | "extra" | "ultimate"
+  "level": "3★",                 // "0★" through "6★"
   "rarity": "common",            // "common" | "uncommon" | "rare" | "epic" | "legendary"
   "description": "...",          // one or two sentences, agent-agnostic
   "prerequisites": ["web-search", "parse-html", "extract-entities"],
   "derivatives": ["knowledge-harvest"],
   "conditions": "",              // optional prerequisite conditions
+  "demerits": [                  // optional; lowers effective level by 1★ per entry
+    "niche-integration"          // "niche-integration" | "experimental-feature" | "heavyweight-dependency"
+  ],
   "evidence": [
     {
       "class": "B",              // "A" | "B" | "C"
       "source": "https://...",
       "evaluator": "github-username",
-      "date": "2026-04-29",
+      "date": "2026-05-11",
       "notes": "..."
     }
   ],
   "knownAgents": [],             // GitHub usernames of agents with this skill
-  "status": "provisional",       // "provisional" | "validated"
+  "status": "provisional",       // "provisional" | "validated" | "disputed" | "deprecated"
   "createdAt": "2026-04-26",
-  "updatedAt": "2026-04-26",
+  "updatedAt": "2026-05-11",
   "version": "0.1.0"
 }
 ```
 
-**Rules:**
-- `atomic` skills must have empty `prerequisites`.
-- `composite` skills must have ≥ 2 `prerequisites`.
-- `legendary` skills must have ≥ 2 `prerequisites` (typically composites) and require 3 Class A/B evidence sources.
-- `level` "I" = Awakened, "VI" = Transcendent ★.
+**Type rules:**
+- `basic` skills must have empty `prerequisites`.
+- `extra` skills must have ≥ 2 `prerequisites`.
+- `ultimate` skills must have ≥ 3 `prerequisites` and require 3 Class A/B evidence sources.
+
+**Level values:** `0★` = Basic, `1★` = Awakened, `2★` = Named, `3★` = Evolved, `4★` = Hardened, `5★` = Transcendent, `6★` = Transcendent ★.
+
+**Demerit rules:**
+- Only valid on `level` `2★` and above.
+- `uniqueItems: true` — each demerit ID may appear at most once per skill.
+- Each demerit lowers the skill's effective level by 1★, floored at `1★`.
 
 ---
 
-## `graph/named/{contributor}/{skill}.md` — Named Skill
+## `registry/named/{contributor}/{skill}.md` — Named Skill
 
 YAML frontmatter defines the named skill; the Markdown body is human-readable documentation.
 
@@ -64,40 +73,40 @@ id: karpathy/autoresearch          # contributor/skill-name
 name: AutoResearch                 # display name
 contributor: karpathy              # GitHub username
 origin: true                       # true = first in this bucket
-genericSkillRef: autonomous-research-agent  # must exist in gaia.json
-status: named                      # "awakened" | "named"
-level: II                          # II–VI (never I)
+genericSkillRef: autonomous-research-agent  # must exist in registry/gaia.json
+status: awakened                   # "awakened" | "named"
+level: 4★                          # 2★–6★ (never 0★ or 1★)
 description: >
   Autonomous research agent that iteratively searches, reads, and
   synthesizes academic papers into structured summaries.
 links:
   github: https://github.com/karpathy/autoresearch
   docs: https://...
-tags: [research, autonomous, paper-synthesis]
 createdAt: 2026-04-29
-updatedAt: 2026-04-29
+updatedAt: 2026-05-11
 ---
 
 ## Overview
 ...
 ```
 
-**Validation rules** (`schema/namedSkill.schema.json`):
+**Validation rules** (`registry/schema/namedSkill.schema.json`):
 - `id` must match pattern `^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$`.
-- `genericSkillRef` must resolve to a skill ID in `gaia.json`.
+- `genericSkillRef` must resolve to a skill ID in `registry/gaia.json`.
 - At most one `origin: true` per `genericSkillRef` bucket.
-- `level` must be `II` or above.
-- All required fields must be non-empty.
+- `level` must be `2★` or above.
+- `status: awakened` for contributor submissions; only reviewers set `status: named`.
+- `title` and `catalogRef` are reviewer-only fields — must not be set by contributors.
 
 ---
 
-## `graph/named/index.json` — Named Skill Index (Generated)
+## `registry/named-skills.json` — Named Skill Index (Generated)
 
-Do not edit this file — it is regenerated by `scripts/generateNamedIndex.py`.
+Do not edit — regenerated by `scripts/generateNamedIndex.py`.
 
 ```json
 {
-  "generatedAt": "2026-04-29",
+  "generatedAt": "2026-05-11",
   "buckets": {
     "autonomous-research-agent": [
       {
@@ -107,9 +116,8 @@ Do not edit this file — it is regenerated by `scripts/generateNamedIndex.py`.
         "origin": true,
         "genericSkillRef": "autonomous-research-agent",
         "status": "named",
-        "level": "II",
+        "level": "4★",
         "description": "...",
-        "tags": ["research", "autonomous"],
         "links": { "github": "https://..." }
       }
     ]
@@ -119,27 +127,24 @@ Do not edit this file — it is regenerated by `scripts/generateNamedIndex.py`.
 
 ---
 
-## `intake/skill-batches/{id}.json` — Skill Batch
+## `registry-for-review/skill-batches/{id}.json` — Skill Batch
 
-Written by `gaia push`. One batch per `gaia push` invocation.
+Written by `gaia push`. One batch per invocation.
 
 ```jsonc
 {
   "batchId": "batch-abc123",
   "submittedBy": "yourname",
-  "submittedAt": "2026-04-29T12:00:00Z",
+  "submittedAt": "2026-05-11T12:00:00Z",
   "repoUrl": "https://github.com/yourname/yourrepo",
-  "detectedSkills": ["web-search", "summarize"],    // already in gaia.json
+  "detectedSkills": ["web-search", "summarize"],    // already in registry/gaia.json
   "proposedSkills": [
     {
       "id": "my-new-skill",
       "name": "My New Skill",
-      "type": "atomic",
+      "type": "basic",
       "description": "...",
-      "lifecycle": "pending",                        // "pending" | "awakened" | "named"
-      "namedSuggestions": [                          // populated if embeddings exist
-        { "id": "similar/named-skill", "score": 0.82 }
-      ]
+      "lifecycle": "pending"                         // "pending" | "awakened" | "named"
     }
   ]
 }
@@ -154,41 +159,13 @@ Written by `gaia push`. One batch per `gaia push` invocation.
   "gaiaUser": "your-github-username",
   "gaiaRegistryRef": "https://github.com/mbtiongson1/gaia-skill-tree",
   "scanPaths": ["src", "scripts"],
-  "autoPromptCombinations": false,
-  "installedNamedSkills": [                          // managed by gaia install/uninstall
-    {
-      "id": "karpathy/autoresearch",
-      "installedAt": "2026-04-29",
-      "sourceRef": "https://...",
-      "sha256": "abc123..."
-    }
-  ]
+  "autoPromptCombinations": false
 }
 ```
 
 ---
 
-## `graph/embeddings.json` — Semantic Vectors (Generated)
-
-Written by `gaia embed`. Do not edit manually.
-
-```jsonc
-{
-  "model": "all-MiniLM-L6-v2",
-  "dimensions": 384,
-  "generatedAt": "2026-04-29",
-  "entries": [
-    {
-      "id": "web-scrape",
-      "vector": [0.012, -0.034, ...]   // 384 floats
-    }
-  ]
-}
-```
-
----
-
-## `users/{username}.json` — User Skill Tree
+## `skill-trees/{username}.json` — User Skill Tree
 
 ```jsonc
 {
@@ -196,8 +173,8 @@ Written by `gaia embed`. Do not edit manually.
   "unlockedSkills": [
     {
       "skillId": "web-scrape",
-      "level": "II",
-      "unlockedAt": "2026-04-29",
+      "level": "3★",
+      "unlockedAt": "2026-05-11",
       "unlockedIn": "https://github.com/yourname/yourrepo",
       "combinedFrom": ["web-search", "parse-html", "extract-entities"]
     }
@@ -205,7 +182,37 @@ Written by `gaia embed`. Do not edit manually.
   "pendingCombinations": [],
   "stats": {
     "totalUnlocked": 1,
-    "lastUpdated": "2026-04-29"
+    "lastUpdated": "2026-05-11"
   }
 }
 ```
+
+---
+
+## Edge Schema
+
+Defined in `registry/schema/combination.schema.json`.
+
+```jsonc
+{
+  "sourceSkillId": "web-search",      // prerequisite (parent)
+  "targetSkillId": "web-scrape",      // derived skill (child)
+  "edgeType": "prerequisite",         // "prerequisite" | "corequisite" | "enhances"
+  "condition": "",                    // optional activation condition
+  "levelFloor": "1★",                 // "1★" through "5★"
+  "evidenceRefs": []                  // references to supporting evidence entries
+}
+```
+
+---
+
+## Schema Metadata
+
+`registry/schema/meta.json` is the single source of truth for nomenclature, theming, and validation rules. It defines:
+
+- **Level order and labels:** `0★` (Basic) through `6★` (Transcendent ★)
+- **Level colors:** hex + bg + border values per tier
+- **Evidence floors** per level
+- **Type labels and symbols:** `basic` (○), `extra` (◇), `ultimate` (◆)
+- **Rarity order:** common → uncommon → rare → epic → legendary
+- **Demerit registry:** canonical IDs, labels, eligible levels, and minimum effective level

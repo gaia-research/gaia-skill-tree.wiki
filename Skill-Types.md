@@ -6,22 +6,22 @@ Every skill in Gaia belongs to one of three types. The type determines how the s
 
 ## Overview
 
-| Symbol | Machine ID | Display Name | Description |
+| Symbol | Schema value | Display Name | Description |
 |---|---|---|---|
-| ○ | `atomic` | **Intrinsic Skill** | Primitive, indivisible capability — the genome of every agent |
-| ◇ | `composite` | **Extra Skill** | Emerges from combining 2+ prerequisite skills |
-| ◆ | `legendary` | **Ultimate Skill** | High-complexity emergent capability with strict evidence requirements |
+| ○ | `basic` | **Basic Skill** | Primitive, indivisible capability — the genome of every agent |
+| ◇ | `extra` | **Extra Skill** | Emerges from combining 2+ prerequisite skills |
+| ◆ | `ultimate` | **Ultimate Skill** | High-complexity emergent capability with strict evidence requirements |
 
 ---
 
-## Atomic — Intrinsic Skill ○
+## Basic — Basic Skill ○
 
-Atomic skills are the building blocks of everything else. They represent a single, irreducible capability that an agent either has or doesn't.
+Basic skills are the building blocks of everything else. They represent a single, irreducible capability that an agent either has or doesn't.
 
 **Rules:**
-- No prerequisites.
-- Can be a prerequisite for composite or legendary skills.
-- Level I (Awakened) requires no evidence — it just needs to be catalogued.
+- No prerequisites (`prerequisites` must be empty).
+- Can be a prerequisite for extra or ultimate skills.
+- 0★/1★ requires no evidence — it just needs to be catalogued.
 - Higher ranks require evidence like any other skill.
 
 **Examples from the canonical graph:**
@@ -37,18 +37,18 @@ Atomic skills are the building blocks of everything else. They represent a singl
 | `computer-use` | Computer Use | Controls a GUI via screenshots and keyboard/mouse actions |
 | `hypothesis-generate` | Hypothesis Generation | Proposes testable scientific hypotheses |
 
-The full list of 49 atomics is in [[Skill Catalogue]].
+The full list is in [[Skill Catalogue]].
 
 ---
 
-## Composite — Extra Skill ◇
+## Extra — Extra Skill ◇
 
-Composite skills emerge when an agent demonstrates multiple atomic (or other composite) skills working together in a coherent pipeline.
+Extra skills emerge when an agent demonstrates multiple basic (or other extra) skills working together in a coherent pipeline.
 
 **Rules:**
-- Must have 2 or more prerequisites listed in `gaia.json`.
+- Must have **2 or more** prerequisites listed in `registry/gaia.json`.
 - The prerequisite set must plausibly produce the claimed emergent behavior.
-- Evidence requirements start at Level III (Evolved).
+- Evidence requirements start at 3★ (Evolved).
 
 **Examples:**
 
@@ -61,22 +61,22 @@ Composite skills emerge when an agent demonstrates multiple atomic (or other com
 | `plan-and-execute` | Plan and Execute | Route Intent · Plan and Decompose · Tool Select |
 | `conversational-agent` | Conversational Agent | Question Answer · Memory Manage · Route Intent |
 
-The full list of 22 composites (with prerequisites) is in [[Skill Catalogue]].
+The full list (with prerequisites) is in [[Skill Catalogue]].
 
 ---
 
-## Legendary — Ultimate Skill ◆
+## Ultimate — Ultimate Skill ◆
 
-Legendary skills represent the apex of agent capability. They are rare by definition — the evidence bar is strict and maintainer review is required.
+Ultimate skills represent the apex of agent capability. They are rare by definition — the evidence bar is strict and maintainer review is required.
 
 **Rules:**
-- Must have 2+ prerequisites, which are typically composites.
+- Must have **3 or more** prerequisites, which are typically extra skills.
 - Requires a minimum of **3 Class A or B** evidence sources.
 - Requires **2 maintainer approvals** before merge.
 - Must have `status: "validated"` at merge (never `provisional`).
 - Found in fewer than 1% of known agents.
 
-**The 7 canonical legendaries:**
+**Canonical ultimates:**
 
 | ID | Display Name | Prerequisites |
 |---|---|---|
@@ -92,8 +92,8 @@ Legendary skills represent the apex of agent capability. They are rare by defini
 
 ## Adding a New Skill
 
-- **New atomic**: the definition must be indivisible — if it can be decomposed into 2 distinct capabilities, it's a composite.
-- **New composite**: list every prerequisite; the combination must produce emergent behavior that no single prerequisite alone provides.
-- **New legendary**: prepare 3 Class A/B evidence sources before submitting.
+- **New basic**: the definition must be indivisible — if it can be decomposed into 2 distinct capabilities, it's an extra skill.
+- **New extra**: list every prerequisite; the combination must produce emergent behavior that no single prerequisite alone provides.
+- **New ultimate**: prepare 3 Class A/B evidence sources before submitting.
 
 → See [[Contributing]] for the full submission process.

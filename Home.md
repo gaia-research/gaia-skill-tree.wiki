@@ -2,7 +2,7 @@
 
 > The open, evidence-backed skill graph for AI agents — collect, evolve, and fuse capabilities into something legendary.
 
-Gaia is a community-maintained map of every capability an AI agent can demonstrate. Skills start as atomic primitives, combine into composites, and fuse into legendary emergent abilities. Everything is tracked in a single versioned JSON graph, with evidence requirements and contributor attribution at every step.
+Gaia is a community-maintained map of every capability an AI agent can demonstrate. Skills start as basic primitives, combine into extra skills, and fuse into ultimate emergent abilities. Everything is tracked in a single versioned JSON graph, with evidence requirements and contributor attribution at every step.
 
 ---
 
@@ -11,15 +11,15 @@ Gaia is a community-maintained map of every capability an AI agent can demonstra
 | Topic | Description |
 |---|---|
 | [[Getting Started]] | Install the CLI, run your first scan, submit your first batch |
-| [[Skill Types]] | Atomic, Composite, and Legendary — what they mean and when to use them |
-| [[Rank System]] | How skills level up from Awakened (I) to Transcendent ★ (VI) |
-| [[Skill Catalogue]] | All 78 skills in the canonical graph with IDs, types, and prerequisites |
+| [[Skill Types]] | Basic, Extra, and Ultimate — what they mean and when to use them |
+| [[Rank System]] | How skills level up from 0★ (Basic) to 6★ (Transcendent ★) |
+| [[Skill Catalogue]] | All canonical skills with IDs, types, and prerequisites |
 | [[Named Skills]] | Real contributor implementations — install, publish, and sync them |
 | [[Skill Lifecycle]] | How a skill travels from `gaia push` to the canonical graph |
 | [[CLI Reference]] | Every `gaia` command with arguments and examples |
-| [[Semantic Search]] | `gaia embed` + `gaia search` — find skills by meaning |
+| [[Semantic Search]] | `gaia skills search` — find skills by name or meaning |
 | [[Contributing]] | How to add skills, name implementations, and pass review |
-| [[Schema Reference]] | JSON schema for `gaia.json`, named skills, batches, and config |
+| [[Schema Reference]] | JSON schema for `registry/gaia.json`, named skills, batches, and config |
 | [[MCP Server]] | Connect Gaia directly to Claude Code, Cursor, or any MCP-compatible agent |
 | [[FAQ]] | Common questions and gotchas |
 
@@ -28,45 +28,50 @@ Gaia is a community-maintained map of every capability an AI agent can demonstra
 ## The Graph at a Glance
 
 ```
-GAIA SKILL TREE  v1.0.0
+GAIA SKILL TREE  v3.1.1
 ═══════════════════════════════════════════════════════════════════
 
-◆ Wisdom King: Autonomous Research Agent  [Transcendent ★]
+◆ Wisdom King: Autonomous Research Agent  [6★ Transcendent ★]
   ├─ ◇ Research  ← Web Search · Summarize · Cite Sources
-  │  └─ ○ (3 atomic prerequisites)
+  │  └─ ○ (3 basic prerequisites)
   ├─ ◇ Knowledge Harvest  ← Web Scrape · Extract Entities · Embed Text
   │  └─ ◇ Web Scrape  ← Web Search · Parse HTML · Extract Entities
   └─ ◇ Ghostwrite  ← Research · Write Report · Audience Model
 
-◆ True Sage: Recursive Self-Improvement  [Transcendent ★]
+◆ True Sage: Recursive Self-Improvement  [6★ Transcendent ★]
   ├─ ◇ Autonomous Debug  ← Code Generation · Execute Bash · Error Interpretation
   ├─ ○ Evaluate Output
   └─ ◇ Plan and Execute  ← Route Intent · Plan Decompose · Tool Select
-
-→ 49 atomic · 22 composite · 7 legendary · 78 total
 ```
+
+---
+
+## Skill Tiers & Ranks
+
+| Symbol | Type | Levels | Min Evidence |
+|---|---|---|---|
+| ○ Basic | Primitive, indivisible capability | 0★ (Basic) → 1★ (Awakened) | None |
+| ◇ Extra | Emerges from combining 2+ basic skills | 2★ (Named) → 3★ (Evolved) → 4★ (Hardened) | C → B → B/A |
+| ◆ Ultimate | High-complexity emergent capability | 5★ (Transcendent) → 6★ (Transcendent ★) | A → A + peer review |
+
+Each demerit lowers a skill's effective level by one star (floored at 1★, valid for 2★ and above only).
 
 ---
 
 ## Repository Layout
 
 ```
-gaia-skill-tree/
-├── graph/gaia.json          ← CANONICAL source — the only file humans edit
-├── graph/named/             ← Named skill implementations (contributor/skill.md)
-├── graph/named/index.json   ← GENERATED bucket index
-├── graph/embeddings.json    ← GENERATED semantic vectors
-├── intake/                  ← Skill proposals submitted by gaia push
-├── skills/                  ← GENERATED skill pages
-├── users/                   ← Personal skill trees by GitHub username
-├── src/gaia_cli/            ← Python package source for the gaia CLI (pip-installable)
-├── pyproject.toml           ← Package metadata and optional dependencies ([embeddings])
-├── scripts/                 ← Validation and projection scripts
-├── plugin/                  ← TypeScript wrapper + GitHub Action
-├── mcp-server/              ← TypeScript MCP server
-├── schema/                  ← JSON Schema definitions
-├── docs/                    ← Design docs + tutorial page
-└── .github/                 ← CI workflows and PR templates
+registry/                 curated registry data and public generated catalogs
+registry-for-review/      pending skill batch intake records
+skill-trees/              per-user skill-tree.json files
+generated-output/         ignored local scan and render output (gitignored)
+docs/                     docs site
+src/gaia_cli/             Python CLI package
+packages/cli-npm/         npm wrapper package
+packages/mcp/             MCP server package
+scripts/                  validation, rendering, docs, and release helpers
+tests/                    Python test suite
+.agents/skills/           Internal agent slash commands (gaia-curate, gaia-triage, etc.)
 ```
 
 ---

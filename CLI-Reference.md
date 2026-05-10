@@ -1,43 +1,53 @@
 # CLI Reference
 
-Complete reference for every `gaia` command. Install once from the registry root:
+Complete reference for every `gaia` command.
+
+**Install:**
 
 ```bash
-pip install -e .
+pip install gaia-cli
+# or
+npm install -g @gaia-registry/cli
 ```
 
-Then `gaia` works from any directory.
+For registry development, install editable:
+
+```bash
+git clone https://github.com/mbtiongson1/gaia-skill-tree.git
+cd gaia-skill-tree
+pip install -e ".[embeddings]"
+```
 
 ---
 
 ## Global Options
 
-| Option | Default | Description |
-|---|---|---|
-| `--registry PATH` | `.` | Path to the local Gaia registry clone. Use when running commands from outside the registry directory. |
+| Option | Description |
+|---|---|
+| `--registry PATH` | Path to a local Gaia registry checkout. Defaults to auto-resolved local or global registry. |
+| `--global`, `-g` | Use global `GAIA_HOME` registry, ignoring any local `.gaia/` config. |
+| `--version`, `-v` | Print the Gaia CLI version and exit. |
+| `--canon` | Show canonical registry data instead of local-first view. |
 
 ---
 
 ## `gaia init`
 
-Creates `.gaia/config.json` in the current directory.
+Creates or updates `.gaia/config.json` in the current directory.
 
 ```bash
 gaia init
+gaia init --user your-username
+gaia init --user your-username --scan src --scan scripts --yes
 ```
 
-Generated config:
+| Flag | Description |
+|---|---|
+| `--user NAME` | GitHub username to write into config |
+| `--scan PATH` | Path to scan; repeat for multiple paths |
+| `--yes` | Use non-interactive defaults |
 
-```json
-{
-  "gaiaUser": "gaiabot",
-  "gaiaRegistryRef": "https://github.com/mbtiongson1/gaia-skill-tree",
-  "scanPaths": ["scripts", "plugin"],
-  "autoPromptCombinations": false
-}
-```
-
-Edit `gaiaUser` (your GitHub username) and `scanPaths` (directories to scan) before running `gaia scan`.
+Edit `gaiaUser` (your GitHub username) and `scanPaths` before running `gaia scan`.
 
 ---
 
@@ -47,29 +57,66 @@ Scans configured paths and reports detected canonical skills and possible fusion
 
 ```bash
 gaia scan
+gaia scan --quiet
+gaia scan --auto-promote
 ```
 
-Output:
-- Count and list of detected canonical skill IDs.
-- Any combination candidates (skills your detected set can unlock).
+| Flag | Description |
+|---|---|
+| `--quiet` | Suppress scan output; only show notifications |
+| `--auto-promote` | Promote every scan-recommended candidate after scanning |
 
-Requires `gaia init` to have been run in the current directory.
+Output: count and list of detected canonical skill IDs, combination candidates, and fusion diagrams. Writes `generated-output/promotion-candidates.json` and renders your tree to `generated-output/tree.{html,md}`.
+
+---
+
+## `gaia pull`
+
+Refreshes registry data from origin.
+
+```bash
+gaia pull
+```
+
+---
+
+## `gaia update`
+
+Pulls the latest registry and reinstalls the CLI.
+
+```bash
+gaia update
+```
+
+Equivalent to `gaia pull` + `pip install --upgrade gaia-cli` (with `pipx` fallback). Run this to stay current without reinstalling manually.
+
+---
+
+## `gaia tree`
+
+Shows your Gaia skill tree with rank-colored display.
+
+```bash
+gaia tree
+gaia tree --named
+gaia tree --title
+```
+
+| Flag | Description |
+|---|---|
+| `--named` | Show only skills that have a named implementation |
+| `--title` | Show display name instead of slash command / contributor ID |
 
 ---
 
 ## `gaia push`
 
-Builds a skill batch from the current scan and writes it to the registry.
+Builds a skill batch from the current scan and writes it to the registry for review.
 
 ```bash
-# Preview without writing
-gaia push --dry-run
-
-# Write batch + open a draft PR
-gaia push
-
-# Write batch without opening a PR
-gaia push --no-pr
+gaia push --dry-run    # preview without writing
+gaia push              # write batch + open a draft PR
+gaia push --no-pr      # write batch without opening a PR
 ```
 
 | Flag | Description |
@@ -77,155 +124,189 @@ gaia push --no-pr
 | `--dry-run` | Print the batch JSON to stdout without writing files |
 | `--no-pr` | Write the intake record without attempting to open a GitHub PR |
 
-The batch is written to `intake/skill-batches/<batchId>.json`. Each proposed skill gets `"lifecycle": "pending"`. If embeddings exist, the batch also includes named-skill similarity suggestions.
+The batch is written to `registry-for-review/skill-batches/<batchId>.json`. Each proposed skill gets `"lifecycle": "pending"`.
 
 ---
 
-## `gaia embed`
+## `gaia propose`
 
-Pre-computes semantic embeddings for all skills in the registry.
-
-```bash
-gaia embed
-```
-
-Requires the `[embeddings]` extra:
+Proposes a single canonical skill as a named PR. Interactive by default.
 
 ```bash
-pip install -e ".[embeddings]"
+gaia propose web-search
+gaia propose /autonomous-debug --target yourname/my-debugger
+gaia propose recursive-self-improvement --ultimate
 ```
 
-If not installed, the command prints a step-by-step setup banner. Re-run whenever new skills are added to `gaia.json`.
-
-Output: `graph/embeddings.json` (model: `all-MiniLM-L6-v2`, 384 dimensions).
-
----
-
-## `gaia search`
-
-Semantic search across all generic and named skills.
-
-```bash
-gaia search "autonomous research"
-gaia search "code debugging" --top-k 5
-```
-
-| Argument | Description |
+| Argument/Flag | Description |
 |---|---|
-| `query` | Natural language search string |
-| `--top-k N` | Number of results to return (default: 10) |
-
-Requires `gaia embed` to have been run. If embeddings are missing, the command prints a guided setup banner.
-
-Output: ranked table of skill IDs and similarity scores.
+| `skillId` | Canonical skill ID (accepts `/skill-id` form) |
+| `--target NAME` | Named skill target in `contributor/skill-name` format |
+| `--ultimate` | Require that the selected skill is ultimate |
+| `--yes` | Use defaults without interactive prompts |
+| `--no-pr` | Write intake proposal without opening a PR |
 
 ---
 
-## `gaia name`
+## `gaia appraise`
 
-Promotes an awakened skill from an intake batch to a named skill in `graph/named/`.
+Inspects a skill card with status, level, demerits, evidence, and available actions.
 
 ```bash
-gaia name <batch-file> <skill-index> <contributor/skill-name>
+gaia appraise
+gaia appraise web-search
+gaia appraise autonomous-debug
 ```
 
-| Argument | Description |
+If no `skillId` is given, appraises the most recently touched skill. Shows effective level (accounting for demerits), evidence entries, and promotion eligibility.
+
+---
+
+## `gaia promote`
+
+Promotes a skill eligible for level-up based on the last scan.
+
+```bash
+gaia promote
+gaia promote web-search
+gaia promote --all
+gaia promote web-search --name "Web Search"
+```
+
+| Argument/Flag | Description |
 |---|---|
-| `batch-file` | Path to the intake batch JSON file |
-| `skill-index` | 0-based index of the proposed skill in `proposedSkills` |
-| `contributor/skill-name` | Named skill ID to create (e.g. `yourname/my-skill`) |
-
-Example:
-
-```bash
-gaia name intake/skill-batches/batch-abc123.json 0 karpathy/autoresearch
-```
-
-Creates `graph/named/karpathy/autoresearch.md` and updates the batch lifecycle to `"named"`.
-
----
-
-## `gaia install`
-
-Downloads and installs a named skill from the registry.
-
-```bash
-# Install a specific named skill
-gaia install karpathy/autoresearch
-
-# List all installed skills
-gaia install --list
-```
-
-Install locations:
-- Global cache: `~/.gaia/skills/{contributor}/{skill}.md`
-- Repo reference: `.gaia/named-skills/{contributor}/{skill}.md`
-- Manifest: `.gaia/install-manifest.json`
-
----
-
-## `gaia sync`
-
-Updates all installed named skills to the latest version from the registry.
-
-```bash
-gaia sync
-```
-
-Compares SHA-256 checksums against the manifest and re-installs any changed skills.
-
----
-
-## `gaia uninstall`
-
-Removes an installed named skill.
-
-```bash
-gaia uninstall karpathy/autoresearch
-```
-
-Removes the repo reference (`.gaia/named-skills/`) and updates the manifest. The global cache is not cleared.
-
----
-
-## `gaia status`
-
-Shows the configured user's skill-tree summary (total unlocked, stats).
-
-```bash
-gaia status
-```
-
----
-
-## `gaia tree`
-
-Lists all unlocked skills for the configured user.
-
-```bash
-gaia tree
-```
+| `skillId` | Skill ID to promote (default: most recent candidate) |
+| `--all` | Promote every candidate from the last scan |
+| `--name NAME` | Optional display name for the promoted skill |
 
 ---
 
 ## `gaia fuse`
 
-Adds a pending fusion candidate to the user's skill tree.
+Confirms a skill combination or promotion candidate.
 
 ```bash
-gaia fuse <skillId>
+gaia fuse
+gaia fuse rag-pipeline
+gaia fuse rag-pipeline --name "My RAG Pipeline"
 ```
 
-`skillId` must be in the user's `pendingCombinations` list, which is populated by `gaia scan` when combination criteria are met.
+| Argument/Flag | Description |
+|---|---|
+| `skillId` | Skill ID to fuse or promote |
+| `--name NAME` | Optional display name |
+
+`skillId` must be in your pending combination candidates, populated by `gaia scan`.
+
+---
+
+## `gaia stats`
+
+Shows registry health at a glance — skill counts by type and level, evidence coverage, and pending review items.
+
+```bash
+gaia stats
+```
+
+---
+
+## `gaia graph`
+
+Generates and opens the Gaia skill graph.
+
+```bash
+gaia graph
+gaia graph --format svg
+gaia graph --format json -o my-graph.json --no-open
+```
+
+| Flag | Description |
+|---|---|
+| `--format html\|svg\|json` | Graph artifact format (default: `html`) |
+| `-o PATH` | Output path (default: `registry/render/gaia.html`) |
+| `--no-open` | Generate without opening the file |
+
+---
+
+## `gaia skills`
+
+Browse and manage named skills.
+
+```bash
+gaia skills list
+gaia skills list --exclude-pending
+gaia skills search "autonomous research"
+gaia skills info karpathy/autoresearch
+gaia skills install karpathy/autoresearch
+gaia skills install karpathy/autoresearch --global
+gaia skills install karpathy/autoresearch --local
+gaia skills uninstall karpathy/autoresearch
+```
+
+| Subcommand | Description |
+|---|---|
+| `list` | List all available named skills |
+| `search <query>` | Search named skills by name or description |
+| `info <skill_id>` | Show full details for a named skill |
+| `install <skill>` | Install a named skill (accepts ID, catalogRef, or bare slug) |
+| `uninstall <skill_id>` | Uninstall a named skill |
+
+`--global` installs to `~/.gaia/skills/`; `--local` installs to `.gaia/skills/` in the current project.
+
+---
+
+## `gaia mcp`
+
+Runs the bundled Gaia MCP server.
+
+```bash
+gaia mcp
+```
+
+For agent-specific config and environment variables, see [[MCP Server]].
+
+---
+
+## `gaia version`
+
+Prints the Gaia CLI version.
+
+```bash
+gaia version
+```
+
+---
+
+## `gaia release`
+
+Bumps release version files (maintainers only).
+
+```bash
+gaia release patch
+gaia release minor
+gaia release major
+```
+
+---
+
+## `gaia docs`
+
+Documentation maintenance commands.
+
+```bash
+gaia docs build          # regenerate generated documentation regions
+gaia docs build --check  # fail if docs are stale without writing
+```
 
 ---
 
 ## Environment and Config
 
-| File | Purpose |
+| File / Variable | Purpose |
 |---|---|
 | `.gaia/config.json` | Per-project config (user, registry ref, scan paths) |
-| `.gaia/install-manifest.json` | Record of installed named skills |
-| `.gaia/named-skills/` | Per-repo named skill references |
+| `registry-for-review/skill-batches/` | Intake batch records written by `gaia push` |
+| `generated-output/` | Local scan and render output (gitignored) |
 | `~/.gaia/skills/` | Global named skill cache |
-| `graph/embeddings.json` | Pre-computed semantic vectors (generated by `gaia embed`) |
+| `GAIA_USER` | GitHub username used by the MCP server |
+| `GITHUB_TOKEN` | Optional token for PR tools in the MCP server |

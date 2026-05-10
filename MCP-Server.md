@@ -2,23 +2,32 @@
 
 The Gaia MCP server connects the skill registry directly to AI coding tools — Claude Code, Cursor, VS Code, and any other MCP-compatible agent. Once connected, your agent can look up skills, get fusion recommendations, and propose new skills without leaving the editor.
 
-> **Status: In Development** — `@gaia-registry/mcp-server` is not yet published to npm. Run it locally from `mcp-server/`.
+---
+
+## Quick Install
+
+| Agent | Install command |
+|---|---|
+| Claude Code | `claude mcp add gaia -- npx @gaia-registry/mcp-server` |
+| Any MCP client | Command: `npx`, args: `@gaia-registry/mcp-server` |
+
+Set `GAIA_USER=your-github-username` in your environment. Optionally set `GITHUB_TOKEN` to enable PR tools.
 
 ---
 
-## Quick Connect (Local)
+## Manual Config
 
-Add to your MCP client config (e.g. `~/.claude/claude_desktop_config.json` for Claude Code):
+Add to your MCP client config (e.g. `~/.claude/claude_desktop_config.json`):
 
 ```json
 {
   "mcpServers": {
     "gaia": {
-      "command": "node",
-      "args": ["/path/to/gaia-skill-tree/mcp-server/dist/index.js"],
+      "command": "npx",
+      "args": ["@gaia-registry/mcp-server"],
       "env": {
         "GAIA_USER": "your-github-username",
-        "GAIA_REGISTRY": "/path/to/gaia-skill-tree"
+        "GITHUB_TOKEN": "your-github-token"
       }
     }
   }
@@ -28,27 +37,10 @@ Add to your MCP client config (e.g. `~/.claude/claude_desktop_config.json` for C
 ### Build from source
 
 ```bash
-cd mcp-server
+cd packages/mcp
 npm install
 npm run build
-```
-
----
-
-## Once Published (Future)
-
-When `@gaia-registry/mcp-server` is on npm:
-
-```json
-{
-  "mcpServers": {
-    "gaia": {
-      "command": "npx",
-      "args": ["@gaia-registry/mcp-server"],
-      "env": { "GAIA_USER": "your-github-username" }
-    }
-  }
-}
+node dist/index.js
 ```
 
 ---
@@ -74,15 +66,11 @@ gaia_lookup("web scrape")
 gaia_lookup("rag-pipeline")
 ```
 
-Returns:
-- Skill definition (name, type, level, description)
-- Prerequisites graph
-- Named implementations from `graph/named/` that implement this skill
-- Semantically similar skills (from `graph/similarity.json` if available)
+Returns skill definition (name, type, level, description), prerequisites graph, named implementations, and semantically similar skills.
 
 ### `gaia_suggest`
 
-Called with the current agent context. Returns composite or legendary skills that are one or two prerequisites away from being unlocked, given the skills already demonstrated.
+Called with the current agent context. Returns extra or ultimate skills that are one or two prerequisites away from being unlocked, given the skills already demonstrated.
 
 ### `gaia_my_tree`
 
@@ -90,12 +78,16 @@ Called with the current agent context. Returns composite or legendary skills tha
 gaia_my_tree()
 ```
 
-Returns the user's unlocked skills, pending combinations, and stats from `users/{username}.json`.
+Returns the user's unlocked skills, pending combinations, and stats from `skill-trees/{username}.json`.
 
 ### `gaia_propose`
 
 ```
-gaia_propose({ type: "fusion", candidateResult: "knowledge-harvest", detectedSkills: ["web-scrape", "extract-entities", "embed-text"] })
+gaia_propose({
+  type: "fusion",
+  candidateResult: "knowledge-harvest",
+  detectedSkills: ["web-scrape", "extract-entities", "embed-text"]
+})
 ```
 
 Opens a draft PR against the registry with the proposed skill or fusion.
@@ -108,21 +100,21 @@ The MCP server also exposes two resources:
 
 | URI | Description |
 |---|---|
-| `gaia://registry` | The full canonical graph (`graph/gaia.json`) |
-| `gaia://tree/{username}` | A specific user's skill tree (`users/{username}.json`) |
+| `gaia://registry` | The full canonical graph (`registry/gaia.json`) |
+| `gaia://tree/{username}` | A specific user's skill tree (`skill-trees/{username}.json`) |
 
 ---
 
 ## Architecture
 
-The MCP server is a TypeScript ESM module (`mcp-server/src/`):
+The MCP server is a TypeScript ESM module (`packages/mcp/src/`):
 
 ```
-mcp-server/src/
+packages/mcp/src/
 ├── index.ts              ← Entry point, MCP server setup
 ├── graph/
-│   ├── loader.ts         ← Loads gaia.json
-│   ├── namedLoader.ts    ← Loads graph/named/index.json
+│   ├── loader.ts         ← Loads registry/gaia.json
+│   ├── namedLoader.ts    ← Loads registry/named-skills.json
 │   ├── search.ts         ← Generic + named skill search, embedding similarity
 │   └── types.ts          ← TypeScript interfaces for all data shapes
 └── tools/
@@ -134,6 +126,15 @@ mcp-server/src/
 ```
 
 **Key design decisions:**
-- The server reads pre-computed `graph/embeddings.json` and `graph/similarity.json` for semantic search. It never runs the embedding model itself — run `gaia embed` to refresh those files.
-- Named skills are served from the in-memory index (`graph/named/index.json`), loaded once at startup with a module-level cache.
+- The server reads pre-computed `registry/similarity.json` for semantic search. It never runs the embedding model itself.
+- Named skills are served from the in-memory index (`registry/named-skills.json`), loaded once at startup.
 - All file paths use `fileURLToPath`/`dirname` (not `__dirname`) because the server is ESM.
+
+---
+
+## Environment Variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `GAIA_USER` | Recommended | GitHub username; used by `gaia_my_tree` and PR tools |
+| `GITHUB_TOKEN` | Optional | Enables `gaia_propose` to open PRs |

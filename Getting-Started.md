@@ -7,69 +7,74 @@ This page takes you from zero to your first skill scan in five steps.
 ## Prerequisites
 
 - Python 3.10 or newer
-- pip
+- pip (or pipx / npm)
 - git
 
 ---
 
-## Step 1 — Clone the registry
+## Step 1 — Install the CLI
+
+```bash
+pip install gaia-cli
+```
+
+npm wrapper alternative:
+
+```bash
+npm install -g @gaia-registry/cli
+```
+
+Verify:
+
+```bash
+gaia --version
+```
+
+<details>
+<summary>Troubleshooting</summary>
+
+If pip fails, try pipx:
+```bash
+brew install pipx        # macOS
+pipx install gaia-cli
+```
+
+Windows — if `gaia` isn't recognized after install:
+```powershell
+$env:PATH += ";" + (python -c "import sysconfig; print(sysconfig.get_path('scripts', 'nt_user'))")
+```
+</details>
+
+For registry development, clone and install editable:
 
 ```bash
 git clone https://github.com/mbtiongson1/gaia-skill-tree.git
 cd gaia-skill-tree
-```
-
----
-
-## Step 2 — Install the CLI
-
-The `gaia` command is installed as a Python package entry point.
-
-```bash
-# Core install — gives you gaia init, scan, push, name, install, sync, uninstall
-pip install -e .
-```
-
-**Strongly recommended — enables semantic search:**
-
-```bash
 pip install -e ".[embeddings]"
-gaia embed   # ~30 seconds, run once; re-run when the skill graph changes
-```
-
-> **Why?** `gaia search` finds skills by *meaning* (not just keywords) using a local sentence-transformers model. `gaia push` also uses it to suggest matching named-skill buckets. The model runs fully locally — no API key, no network call after the first download.
-
-Verify the install:
-
-```bash
-gaia --help
 ```
 
 ---
 
-## Step 3 — Initialize your project
+## Step 2 — Initialize your project
 
 Run this inside the repository you want Gaia to scan — not inside the registry clone itself.
 
 ```bash
 cd /path/to/your-project
-gaia init
+gaia init --user your-github-username
 ```
 
-This creates `.gaia/config.json`:
+This creates `.gaia/config.json`. Edit `scanPaths` to point at the directories that contain your agent's code.
 
-```json
-{
-  "gaiaUser": "your-github-username",
-  "gaiaRegistryRef": "https://github.com/mbtiongson1/gaia-skill-tree",
-  "scanPaths": ["src", "scripts"],
-  "autoPromptCombinations": false
-}
+---
+
+## Step 3 — Pull the latest registry
+
+```bash
+gaia update
 ```
 
-**Edit before scanning:**
-- Set `gaiaUser` to your GitHub username.
-- Set `scanPaths` to the directories that contain your agent's code.
+This fetches the latest registry data and ensures the CLI is up to date. Run it any time you want a fresh snapshot.
 
 ---
 
@@ -81,8 +86,8 @@ gaia scan
 
 Gaia walks your `scanPaths`, matches code patterns against the canonical skill graph, and prints:
 
-- Detected canonical skills
-- Combination candidates (skills that unlock a composite or legendary when combined)
+- Detected canonical skills with rank-colored display
+- Fusion diagrams for combination candidates
 
 ---
 
@@ -100,7 +105,7 @@ When you're happy:
 gaia push
 ```
 
-This writes an intake record under `intake/skill-batches/` in the registry and opens a draft PR for maintainer review.
+This writes an intake record under `registry-for-review/skill-batches/` and opens a draft PR for maintainer review.
 
 ---
 
@@ -112,7 +117,7 @@ Your batch enters the [[Skill Lifecycle]]:
 gaia push → intake PR (pending) → reviewed → awakened → named
 ```
 
-Maintainers triage intake PRs and promote accepted skills into `graph/gaia.json`.
+Maintainers triage intake PRs and promote accepted skills into `registry/gaia.json`.
 
 ---
 
@@ -120,10 +125,14 @@ Maintainers triage intake PRs and promote accepted skills into `graph/gaia.json`
 
 | What you want to do | Command |
 |---|---|
-| See your unlocked skills | `gaia tree` |
-| See your skill stats | `gaia status` |
-| Search for a skill | `gaia search "autonomous research"` |
-| Install a named skill | `gaia install karpathy/autoresearch` |
+| Keep CLI and registry current | `gaia update` |
+| Render your skill tree | `gaia tree` |
+| Inspect a skill card | `gaia appraise web-search` |
+| Promote a scan-approved skill | `gaia promote` |
 | Preview a batch without writing | `gaia push --dry-run` |
+| Browse named skills | `gaia skills list` |
+| Search named skills | `gaia skills search "autonomous research"` |
+| Install a named skill | `gaia skills install karpathy/autoresearch` |
+| Registry health overview | `gaia stats` |
 
 → See [[CLI Reference]] for the full command list.
