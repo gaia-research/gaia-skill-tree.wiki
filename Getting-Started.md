@@ -70,11 +70,13 @@ This creates `.gaia/config.json`. Edit `scanPaths` to point at the directories t
 
 ## Step 3 — Pull the latest registry
 
+To instantly pull the latest registry data and update the core CLI, use:
+
 ```bash
 gaia update
 ```
 
-This fetches the latest registry data and ensures the CLI is up to date. Run it any time you want a fresh snapshot.
+> **Note:** Semantic search users must manually update embeddings by running `pip install gaia-cli[embeddings] --upgrade` if required. `gaia update` alone handles the core tools in seconds.
 
 ---
 
