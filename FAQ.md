@@ -4,11 +4,11 @@ Common questions and gotchas.
 
 ---
 
-## Getting Started
+## The Initiate's Rite
 
-**Q: Where do I start if I'm completely new?**
+**Q: Where do I start?**
 
-Read [[Getting Started]]. The short version: `pip install gaia-cli`, `gaia init --user your-username` in your project, `gaia update`, `gaia scan`, and `gaia push`.
+Read [[Initiates Rite]]. The short version: `pip install gaia-cli`, `gaia init --user your-username` in your project, `gaia update`, `gaia scan`, and `gaia push`.
 
 ---
 
@@ -38,7 +38,7 @@ See [[Skill Types]]. Short version: basic = primitive (no parts), extra = combin
 
 **Q: What happened to the old type names `atomic`, `composite`, `legendary`?**
 
-These were renamed as part of the star-tier nomenclature overhaul. The current schema values are `basic`, `extra`, `unique`, and `ultimate`. Similarly, stars axis values changed from Roman numerals (I–VI) to star notation (`0★`–`6★`). See [[Rank System]] for the full mapping.
+These were renamed as part of the star-tier nomenclature overhaul. The current schema values are `basic`, `extra`, `unique`, and `ultimate`. Similarly, stars axis values changed from Roman numerals (I–VI) to star notation (`0★`–`6★`). See [[Stars and Ranks]] for the full mapping.
 
 ---
 

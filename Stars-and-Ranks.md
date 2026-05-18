@@ -1,4 +1,4 @@
-# Rank System
+# Stars and Ranks
 
 Skills rank up through evidence, not declaration. A skill's rank tells you how well-validated it is and what confidence you can have in any agent that demonstrates it.
 
@@ -8,7 +8,7 @@ Skills rank up through evidence, not declaration. A skill's rank tells you how w
 
 | Stars | Rank | Evidence Floor | What it means |
 |---|---|---|---|
-| 0★ | **Basic** | None | Unawakened — catalogued but not yet demonstrated |
+| 0★ | **Unawakened** | None | Catalogued but not yet demonstrated |
 | 1★ | **Awakened** | None | Foundation tier — first catalogued demonstration |
 | 2★ | **Named** | ≥ 1 Tier C | First confirmed real-world demonstration |
 | 3★ | **Evolved** | ≥ 1 Tier B | Reproducible and fully documented |
@@ -32,9 +32,9 @@ Skills rank up through evidence, not declaration. A skill's rank tells you how w
 
 ## How Ranks Work in Practice
 
-### 0★ — Basic
+### 0★ — Unawakened
 
-The skill exists in `registry/gaia.json` but has not yet been demonstrated. All newly accepted skills that lack initial evidence start here. Available for agents to target.
+The skill exists in the registry but has not yet been demonstrated. All newly accepted skills that lack initial evidence start here. Available for agents to target.
 
 ### 1★ — Awakened
 

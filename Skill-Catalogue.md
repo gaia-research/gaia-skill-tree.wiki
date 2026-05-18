@@ -6,7 +6,7 @@ Complete list of canonical skills in the registry.
 
 ---
 
-## Basic Skills ○
+## Basics
 
 Primitive building blocks. No prerequisites.
 
@@ -64,7 +64,7 @@ Primitive building blocks. No prerequisites.
 
 ---
 
-## Extra Skills ◇
+## Extras
 
 Emerge from combining 2+ prerequisite skills.
 
@@ -95,7 +95,7 @@ Emerge from combining 2+ prerequisite skills.
 
 ---
 
-## Unique Skills ◉
+## Uniques
 
 Elite basic capabilities that have achieved high stars (4★+) and are graph-isolated (no prerequisites, no derivatives referenced as prerequisites by other nodes).
 
@@ -109,7 +109,7 @@ Elite basic capabilities that have achieved high stars (4★+) and are graph-iso
 
 ---
 
-## Ultimate Skills ◆
+## Ultimates
 
 The apex of the graph. Each requires strict evidence and 2 maintainer approvals.
 

@@ -1,4 +1,4 @@
-# Getting Started
+# The Initiate's Rite
 
 This page takes you from zero to your first skill scan in five steps.
 
@@ -113,7 +113,7 @@ This writes an intake record under `registry-for-review/skill-batches/` and open
 
 ## What Happens Next
 
-Your batch enters the [[Skill Lifecycle]]:
+Your batch enters the [[Ascension Cycle]]:
 
 ```
 gaia push → intake PR (pending) → reviewed → awakened → named

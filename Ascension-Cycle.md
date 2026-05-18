@@ -1,4 +1,4 @@
-# Skill Lifecycle
+# Ascension Cycle
 
 How a skill travels from a developer's repo to the canonical graph.
 
