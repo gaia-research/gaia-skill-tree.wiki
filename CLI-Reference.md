@@ -150,7 +150,7 @@ gaia propose recursive-self-improvement --ultimate
 
 ## `gaia appraise`
 
-Inspects a skill card with status, level, demerits, evidence, and available actions.
+Inspects a skill plaque with status, rank, demerits, evidence, and available actions.
 
 ```bash
 gaia appraise
@@ -158,13 +158,13 @@ gaia appraise web-search
 gaia appraise autonomous-debug
 ```
 
-If no `skillId` is given, appraises the most recently touched skill. Shows effective level (accounting for demerits), evidence entries, and promotion eligibility.
+If no `skillId` is given, appraises the most recently touched skill. Shows effective rank (accounting for demerits), evidence entries, and promotion eligibility.
 
 ---
 
 ## `gaia promote`
 
-Promotes a skill eligible for level-up based on the last scan.
+Promotes a skill eligible for rank-up based on the last scan.
 
 ```bash
 gaia promote
@@ -202,7 +202,7 @@ gaia fuse rag-pipeline --name "My RAG Pipeline"
 
 ## `gaia stats`
 
-Shows registry health at a glance — skill counts by type and level, evidence coverage, and pending review items.
+Shows registry health at a glance — skill counts by type and rank, evidence coverage, and pending review items.
 
 ```bash
 gaia stats

@@ -36,7 +36,7 @@ gaia push          →  registry-for-review/skill-batches/<id>.json  (pending)
 When you run `gaia push`, Gaia writes a batch intake record to `registry-for-review/skill-batches/` and opens a draft PR. Each proposed skill in the batch has `"lifecycle": "pending"`.
 
 The batch includes:
-- **Detected canonical skills** — skills already in `registry/gaia.json` that your code demonstrates.
+- **Detected canonical skills** — skills already in the registry nodes that your code demonstrates.
 - **Proposed new skills** — capabilities detected that don't yet exist in the graph.
 
 ---
@@ -53,7 +53,7 @@ A maintainer reviews the intake PR. Each proposed skill is classified as one of:
 | `needs-evidence` | Concept is valid but the evidence bar isn't met yet |
 | `reject` | The skill is out of scope, vendor-specific, or not falsifiable |
 
-Accepted skills are added to `registry/gaia.json` with `level: "1★"` and `status: "provisional"`. Their lifecycle field is updated to `"awakened"`.
+Accepted skills are added to `registry/nodes/` with `level: "1★"` and `status: "provisional"`. Their lifecycle field is updated to `"awakened"`.
 
 ---
 
@@ -83,8 +83,8 @@ Named skills must be 2★ or above. 0★/1★ is reserved for generic, unclaimed
 
 After a skill is in the graph, its rank advances through evidence:
 
-1. Submit a **reclassification PR** with new evidence entries in `registry/gaia.json`.
-2. CI validates the evidence class and level combination.
+1. Submit a **reclassification PR** with new evidence entries in the corresponding file under `registry/nodes/`.
+2. CI validates the evidence class and level (rank) combination.
 3. A maintainer approves; the skill's `level` field is updated.
 
 Ultimate skills (`◆`) require 3 Class A/B sources and 2 maintainer approvals to be accepted at any rank.
@@ -96,7 +96,7 @@ Ultimate skills (`◆`) require 3 Class A/B sources and 2 maintainer approvals t
 | Value | Where it appears | Meaning |
 |---|---|---|
 | `pending` | Intake batch JSON | Proposed, not yet reviewed |
-| `awakened` | Intake batch JSON + `registry/gaia.json` | Accepted by maintainer, 1★ |
+| `awakened` | Intake batch JSON + `registry/nodes/` | Accepted by maintainer, 1★ |
 | `named` | Intake batch JSON + `registry/named/` | Contributor has claimed the implementation |
 
 ---
@@ -112,7 +112,7 @@ gaia push  →  batch-xyz.json
        ↓
 Maintainer: accept
        ↓
-registry/gaia.json updated:
+registry/nodes/extra/autonomous-debug.json updated:
   { id: "autonomous-debug", type: "extra", level: "1★",
     prerequisites: ["code-generation","execute-bash","error-interpretation"] }
        ↓

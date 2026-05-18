@@ -30,15 +30,15 @@ Your Python scripts directory isn't on your `PATH`. Solutions:
 
 ## Skills and the Graph
 
-**Q: What's the difference between `basic`, `extra`, and `ultimate`?**
+**Q: What's the difference between `basic`, `extra`, `unique`, and `ultimate`?**
 
-See [[Skill Types]]. Short version: basic = primitive (no parts), extra = combination of 2+ others, ultimate = apex emergent capability found in <1% of agents.
+See [[Skill Types]]. Short version: basic = primitive (no parts), extra = combination of 2+ others, unique = elite graph-isolated basic capability, ultimate = apex emergent capability found in <1% of agents.
 
 ---
 
 **Q: What happened to the old type names `atomic`, `composite`, `legendary`?**
 
-These were renamed as part of the star-tier nomenclature overhaul. The current schema values are `basic`, `extra`, and `ultimate`. Similarly, level values changed from Roman numerals (I–VI) to star notation (`0★`–`6★`). See [[Rank System]] for the full mapping.
+These were renamed as part of the star-tier nomenclature overhaul. The current schema values are `basic`, `extra`, `unique`, and `ultimate`. Similarly, stars axis values changed from Roman numerals (I–VI) to star notation (`0★`–`6★`). See [[Rank System]] for the full mapping.
 
 ---
 
@@ -51,7 +51,7 @@ gaia skills search "natural language to SQL"
 gaia skills search "crawling"
 ```
 
-If a matching skill exists, consider a reclassification PR (to raise the level) instead of a new skill PR.
+If a matching skill exists, consider a reclassification PR (to raise the rank) instead of a new skill PR.
 
 ---
 
@@ -63,12 +63,12 @@ No. All skill definitions must be agent-agnostic. Describe *what the agent does*
 
 **Q: Who edits `registry/gaia.json` — me or the maintainers?**
 
-Both, depending on the path:
+Neither! Under the modular repository design, `registry/gaia.json` is a generated consolidated graph file. You should never edit it directly.
 
-- **Via `gaia push`:** You push an intake batch; maintainers promote accepted skills into `registry/gaia.json`.
-- **Direct PR:** Fork the repo, edit `registry/gaia.json` yourself, open a PR.
+- **Via `gaia push`:** You push an intake batch; maintainers promote accepted skills into the `registry/nodes/` directory.
+- **Direct PR:** Fork the repo, edit individual skill files under `registry/nodes/**/*.json` (or named skills under `registry/named/`), then open a PR. The pre-commit hooks will automatically assemble `registry/gaia.json`.
 
-**Never edit** `registry/skills/`, `registry/registry.md`, `registry/combinations.md` — they are generated.
+**Never edit** `registry/gaia.json`, generated docs under `docs/`, or generated indexes — they are managed by the build pipelines.
 
 ---
 
@@ -76,7 +76,7 @@ Both, depending on the path:
 
 **Q: What is a demerit?**
 
-A demerit is a schema-validated flag that lowers a skill's *effective level* by one star. There are three canonical demerit IDs: `niche-integration`, `experimental-feature`, and `heavyweight-dependency`. Demerits are only valid on skills at 2★ and above, and effective level is floored at 1★.
+A demerit is a schema-validated flag that demotes a skill's *effective rank* (the stars axis) by one star. There are three canonical demerit IDs: `niche-integration`, `experimental-feature`, and `heavyweight-dependency`. Demerits are only valid on skills at 2★ and above, and the effective rank is floored at 1★.
 
 **Q: How do I see a skill's demerits?**
 
@@ -84,7 +84,7 @@ A demerit is a schema-validated flag that lowers a skill's *effective level* by 
 gaia appraise web-search
 ```
 
-The skill card shows claimed level, active demerits, and computed effective level.
+The skill plaque shows claimed rank, active demerits, and computed effective rank.
 
 ---
 
@@ -152,11 +152,10 @@ Yes. Install with `claude mcp add gaia -- npx @gaia-registry/mcp-server` for Cla
 
 | Edit freely | Never touch (generated) |
 |---|---|
-| `registry/gaia.json` | `registry/skills/` |
-| `registry/named/` | `registry/registry.md` |
-| `registry-for-review/` | `registry/combinations.md` |
-| `skill-trees/` | `registry/named-skills.json` |
-| `docs/` | `registry/similarity.json` |
+| `registry/nodes/**/*.json` | `registry/gaia.json` |
+| `registry/named/` | `registry/named-skills.json` |
+| `registry-for-review/` | `docs/tree.md` |
+| `skill-trees/` | `docs/index.html` (and other generated docs) |
 | `registry/schema/` | `generated-output/` |
 
 **Q: Where did `graph/`, `intake/`, `users/`, and `mcp-server/` go?**

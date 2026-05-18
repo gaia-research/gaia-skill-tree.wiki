@@ -129,7 +129,7 @@ Maintainers triage intake PRs and promote accepted skills into `registry/gaia.js
 |---|---|
 | Keep CLI and registry current | `gaia update` |
 | Render your skill tree | `gaia tree` |
-| Inspect a skill card | `gaia appraise web-search` |
+| Inspect a skill plaque | `gaia appraise web-search` |
 | Promote a scan-approved skill | `gaia promote` |
 | Preview a batch without writing | `gaia push --dry-run` |
 | Browse named skills | `gaia skills list` |

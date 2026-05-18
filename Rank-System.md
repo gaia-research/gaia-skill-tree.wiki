@@ -1,12 +1,12 @@
 # Rank System
 
-Skills level up through evidence, not declaration. A skill's rank tells you how well-validated it is and what confidence you can have in any agent that demonstrates it.
+Skills rank up through evidence, not declaration. A skill's rank tells you how well-validated it is and what confidence you can have in any agent that demonstrates it.
 
 ---
 
 ## The Seven Ranks
 
-| Level | Rank | Evidence Floor | What it means |
+| Stars | Rank | Evidence Floor | What it means |
 |---|---|---|---|
 | 0★ | **Basic** | None | Unawakened — catalogued but not yet demonstrated |
 | 1★ | **Awakened** | None | Foundation tier — first catalogued demonstration |
@@ -64,20 +64,20 @@ The apex rank. Peer-reviewed evidence plus independent evaluators. The skill is 
 
 ## Demerit System
 
-Demerits reduce a skill's *effective level* — the runtime ceiling for progression — without changing the claimed level. They are schema-validated and must be canonical IDs.
+Demerits reduce a skill's *effective rank* (the stars axis) — the runtime ceiling for progression — without changing the claimed rank. They are schema-validated and must be canonical IDs.
 
 | Demerit ID | Label | Effect |
 |---|---|---|
-| `niche-integration` | Niche integrations | Effective level − 1★ |
-| `experimental-feature` | Experimental features | Effective level − 1★ |
-| `heavyweight-dependency` | Heavyweight dependencies | Effective level − 1★ |
+| `niche-integration` | Niche integrations | Effective rank − 1★ |
+| `experimental-feature` | Experimental features | Effective rank − 1★ |
+| `heavyweight-dependency` | Heavyweight dependencies | Effective rank − 1★ |
 
 **Rules:**
 - Demerits are only valid on skills at **2★ and above**. A 1★ or 0★ skill may not carry demerits.
-- Effective level is floored at **1★** regardless of how many demerits are applied.
+- Effective rank is floored at **1★** regardless of how many demerits are applied.
 - Each demerit ID may appear at most **once** per skill (`uniqueItems: true`).
-- Named skill claims remain constrained by canonical level requirements — demerits do not bypass evidence floors.
-- Demerits are shown on skill cards via `gaia appraise`.
+- Named skill claims remain constrained by canonical rank requirements — demerits do not bypass evidence floors.
+- Demerits are shown on skill plaques via `gaia appraise`.
 
 ---
 
@@ -89,6 +89,15 @@ Ultimate skills (`◆`) have additional rank requirements beyond the table above
 - **2 maintainer approvals** required before merge.
 - Must reach `status: "validated"` (not `provisional`) at merge.
 - Rank 6★ is only achievable after peer review by at least two independent evaluators outside the submitter's organization.
+
+---
+
+## Unique Skills and Ranks
+
+Unique skills (`◉`) are basic skills that have reached an elite rank:
+
+- Must be at **4★ or above** to be eligible for promotion to unique status.
+- Must be completely **graph-isolated** (has 0 prerequisites and 0 derivatives referenced by other nodes).
 
 ---
 
@@ -113,7 +122,7 @@ Rarity is separate from rank and reflects how common a skill is across the known
 To upgrade an existing skill from one rank to the next:
 
 1. Submit a **reclassification PR** using the `reclassification.md` PR template.
-2. Include the new evidence entry in the `evidence` array in `registry/gaia.json`.
+2. Include the new evidence entry in the `evidence` array in the corresponding skill file under `registry/nodes/`.
 3. Justify the upgrade in the PR description against the evidence floor table above.
 
 → See [[Contributing#Canonical Graph Changes]] for the full PR process.

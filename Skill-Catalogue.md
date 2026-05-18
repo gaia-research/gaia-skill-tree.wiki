@@ -1,8 +1,8 @@
 # Skill Catalogue
 
-Complete list of canonical skills in `registry/gaia.json`.
+Complete list of canonical skills in the registry.
 
-> The canonical source is always `registry/gaia.json` — if this page disagrees with that file, the file wins. All IDs use `kebab-case`. Skills in `registry/skills/` are generated and must never be edited directly.
+> The canonical source of truth is always the modular node files under `registry/nodes/**/*.json`, consolidated into `registry/gaia.json`. If this page disagrees with the nodes, the nodes win. All IDs use `kebab-case`.
 
 ---
 
@@ -92,6 +92,20 @@ Emerge from combining 2+ prerequisite skills.
 | `automated-testing` | Automated Testing | Generate Test · Execute Bash · Error Interpretation |
 | `voice-agent` | Voice Agent | Speech to Text · Question Answer · Text to Speech |
 | `web-scrape` | Web Scrape | Web Search · Parse HTML · Extract Entities |
+
+---
+
+## Unique Skills ◉
+
+Elite basic capabilities that have achieved high stars (4★+) and are graph-isolated (no prerequisites, no derivatives referenced as prerequisites by other nodes).
+
+| ID | Name | Description |
+|---|---|---|
+| `feed-monitoring` | Feed Monitoring | Monitors RSS, Atom, blog, or other recurring content feeds, discovers updates, tracks read state, and surfaces new signals for downstream agent workflows. |
+| `few-shot-learning` | Few-Shot Learning | Conditions a language model on a small number of input-output demonstrations within the prompt, enabling task adaptation without weight updates. |
+| `fine-tune` | Fine-Tune | Adapts a pre-trained model to a new task or domain by updating model weights using parameter-efficient methods such as LoRA, QLoRA, or full supervised fine-tuning, without retraining from scratch. |
+| `self-consistency` | Self-Consistency | Samples multiple independent reasoning paths for the same problem and selects the answer by majority vote, improving robustness without any additional training. |
+| `semantic-cache` | Semantic Cache | Stores LLM responses keyed by embedding similarity so that semantically equivalent queries are served from cache, reducing inference latency and token cost without sacrificing answer quality. |
 
 ---
 

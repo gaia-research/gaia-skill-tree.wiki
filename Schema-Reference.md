@@ -14,14 +14,14 @@ The canonical source of truth for all skills. Each skill is stored as an individ
 {
   "id": "web-scrape",            // kebab-case, unique
   "name": "Web Scrape",          // Title Case display name
-  "type": "extra",               // "basic" | "extra" | "ultimate"
+  "type": "extra",               // "basic" | "extra" | "ultimate" | "unique"
   "level": "3★",                 // "0★" through "6★"
   "rarity": "common",            // "common" | "uncommon" | "rare" | "epic" | "legendary"
   "description": "...",          // one or two sentences, agent-agnostic
   "prerequisites": ["web-search", "parse-html", "extract-entities"],
   "derivatives": ["knowledge-harvest"],
   "conditions": "",              // optional prerequisite conditions
-  "demerits": [                  // optional; lowers effective level by 1★ per entry
+  "demerits": [                  // optional; demotes effective rank by 1★ per entry
     "niche-integration"          // "niche-integration" | "experimental-feature" | "heavyweight-dependency"
   ],
   "evidence": [
@@ -44,6 +44,7 @@ The canonical source of truth for all skills. Each skill is stored as an individ
 **Type rules:**
 - \`basic\` skills must have empty \`prerequisites\`.
 - \`extra\` skills must have ≥ 2 \`prerequisites\`.
+- \`unique\` skills must have empty \`prerequisites\`, be at \`level\` \`4★\` or above, and be graph-isolated (0 derivatives referenced by other nodes).
 - \`ultimate\` skills must have ≥ 3 \`prerequisites\` and require 3 Class A/B evidence sources.
 
 ---

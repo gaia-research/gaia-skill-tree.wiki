@@ -10,7 +10,7 @@ The registry has two layers:
 
 | Layer | Location | What it is |
 |---|---|---|
-| **Generic** | `registry/gaia.json` | Abstract skill definition — vendor-agnostic, evidence-backed |
+| **Generic** | `registry/nodes/**/*.json` | Abstract skill definition — vendor-agnostic, evidence-backed |
 | **Named** | `registry/named/{contributor}/{skill}.md` | Real implementation by a named contributor |
 
 A named skill is always linked to a generic skill via `genericSkillRef`. Many named skills can map to the same generic skill — they form a **bucket**.
@@ -64,7 +64,7 @@ gaia skills uninstall karpathy/autoresearch
 
 ### Prerequisite
 
-The generic skill must already be **awakened** (1★ or above in `registry/gaia.json`). If it isn't, push it first with `gaia push`.
+The generic skill must already be **awakened** (1★ or above in the registry nodes). If it isn't, push it first with `gaia push`.
 
 ### Step 1 — Propose from the registry
 
@@ -108,9 +108,9 @@ Fill in a real description and add links to your implementation. Contributors mu
 
 Push your branch and open a PR. CI validates:
 - Frontmatter against `registry/schema/namedSkill.schema.json`
-- `genericSkillRef` resolves to a skill ID in `registry/gaia.json`
+- `genericSkillRef` resolves to a skill ID in the registry nodes
 - At most one `origin: true` per bucket
-- `level` is `2★` or above
+- `level` (rank) is `2★` or above
 
 ---
 
@@ -124,11 +124,11 @@ Full schema: `registry/schema/namedSkill.schema.json`.
 | `name` | ✓ | string | Display name, Title Case |
 | `contributor` | ✓ | string | GitHub username |
 | `origin` | ✓ | boolean | `true` = first in this bucket |
-| `genericSkillRef` | ✓ | string | Must match an ID in `registry/gaia.json` |
+| `genericSkillRef` | ✓ | string | Must match an ID in the registry nodes |
 | `status` | ✓ | `awakened` or `named` | Contributors submit as `awakened`; reviewers promote to `named` |
 | `title` | — | string | Reviewer-assigned RPG epithet. Must not be set by contributors. |
 | `catalogRef` | — | string | Reviewer-assigned back-link to real skill catalog. Must not be set by contributors. |
-| `level` | ✓ | `2★`–`6★` | Minimum Named level; `0★`/`1★` is generic-only |
+| `level` | ✓ | `2★`–`6★` | Minimum Named rank; `0★`/`1★` is generic-only |
 | `description` | ✓ | string | At least 10 characters |
 | `links.github` | — | URI | Link to the implementation repo |
 | `links.docs` | — | URI | Link to documentation |

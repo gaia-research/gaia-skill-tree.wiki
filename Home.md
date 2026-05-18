@@ -11,8 +11,8 @@ Gaia is a community-maintained map of every capability an AI agent can demonstra
 | Topic | Description |
 |---|---|
 | [[Getting Started]] | Install the CLI, run your first scan, submit your first batch |
-| [[Skill Types]] | Basic, Extra, and Ultimate — what they mean and when to use them |
-| [[Rank System]] | How skills level up from 0★ (Basic) to 6★ (Transcendent ★) |
+| [[Skill Types]] | Basic, Extra, Unique, and Ultimate — what they mean and when to use them |
+| [[Rank System]] | How skills rank up from 0★ (Basic) to 6★ (Transcendent ★) |
 | [[Skill Catalogue]] | All canonical skills with IDs, types, and prerequisites |
 | [[Named Skills]] | Real contributor implementations — install, publish, and sync them |
 | [[Skill Lifecycle]] | How a skill travels from `gaia push` to the canonical graph |
@@ -28,7 +28,7 @@ Gaia is a community-maintained map of every capability an AI agent can demonstra
 ## The Graph at a Glance
 
 ```
-GAIA SKILL TREE  v3.1.1
+GAIA SKILL REGISTRY  v3.11.12
 ═══════════════════════════════════════════════════════════════════
 
 ◆ Wisdom King: Autonomous Research Agent  [6★ Transcendent ★]
@@ -46,15 +46,16 @@ GAIA SKILL TREE  v3.1.1
 
 ---
 
-## Skill Tiers & Ranks
+## Skill Tiers & Stars
 
 | Symbol | Type | Levels | Min Evidence |
 |---|---|---|---|
 | ○ Basic | Primitive, indivisible capability | 0★ (Basic) → 1★ (Awakened) | None |
 | ◇ Extra | Emerges from combining 2+ basic skills | 2★ (Named) → 3★ (Evolved) → 4★ (Hardened) | C → B → B/A |
+| ◉ Unique | Elite graph-isolated basic skill | 4★ (Hardened) → 5★ (Transcendent) → 6★ (Transcendent ★) | B/A → A → A + peer review |
 | ◆ Ultimate | High-complexity emergent capability | 5★ (Transcendent) → 6★ (Transcendent ★) | A → A + peer review |
 
-Each demerit lowers a skill's effective level by one star (floored at 1★, valid for 2★ and above only).
+Each demerit demotes the skill by one star (floored at 1★, valid for 2★ and above only).
 
 ---
 

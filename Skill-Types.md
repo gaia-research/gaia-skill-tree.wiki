@@ -10,6 +10,7 @@ Every skill in Gaia belongs to one of three types. The type determines how the s
 |---|---|---|---|
 | ○ | `basic` | **Basic Skill** | Primitive, indivisible capability — the genome of every agent |
 | ◇ | `extra` | **Extra Skill** | Emerges from combining 2+ prerequisite skills |
+| ◉ | `unique` | **Unique Skill** | Elite graph-isolated basic capability with no prerequisites |
 | ◆ | `ultimate` | **Ultimate Skill** | High-complexity emergent capability with strict evidence requirements |
 
 ---
@@ -62,6 +63,28 @@ Extra skills emerge when an agent demonstrates multiple basic (or other extra) s
 | `conversational-agent` | Conversational Agent | Question Answer · Memory Manage · Route Intent |
 
 The full list (with prerequisites) is in [[Skill Catalogue]].
+
+---
+
+## Unique — Unique Skill ◉
+
+Unique skills are basic skills that have reached an elite rank (4★+), are completely graph-isolated (no prerequisites, no derivatives referenced as prerequisites by other nodes), and carry a distinct identity.
+
+**Rules:**
+- Must have no prerequisites (`prerequisites` must be empty).
+- Must have reached rank `4★` or above.
+- Must be completely **graph-isolated** (has 0 prerequisites and 0 derivatives referenced as prerequisites by other nodes).
+- Retains its primitive, basic capability structure but has achieved elite status.
+
+**Examples:**
+
+| ID | Name | Rarity | Description |
+|---|---|---|---|
+| `semantic-cache` | Semantic Cache | rare | Stores LLM responses keyed by embedding similarity to serve semantically equivalent queries from cache |
+| `feed-monitoring` | Feed Monitoring | common | Monitors RSS, Atom, blog, or other recurring content feeds, tracks read state, and discovers updates |
+| `few-shot-learning` | Few-Shot Learning | common | Conditions a language model on a small number of input-output demonstrations within the prompt |
+
+The full list is in [[Skill Catalogue]].
 
 ---
 
