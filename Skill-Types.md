@@ -1,122 +1,95 @@
 # Skill Types
 
-Every skill in Gaia belongs to one of three types. The type determines how the skill is acquired, what evidence is required, and how it combines with other skills.
+Every skill in Gaia belongs to one of four classification types. The type determines its position in the DAG graph, prerequisite thresholds, and the evidence requirements for its named implementations.
 
 ---
 
 ## Overview
 
-| Symbol | Schema value | Display Name | Description |
+| Symbol | Schema Value | Display Name | Graph Position / Rule |
 |---|---|---|---|
-| ○ | `basic` | **Basic Skill** | Primitive, indivisible capability — the genome of every agent |
-| ◇ | `extra` | **Extra Skill** | Emerges from combining 2+ prerequisite skills |
-| ◉ | `unique` | **Unique Skill** | Elite graph-isolated basic capability with no prerequisites |
-| ◆ | `ultimate` | **Ultimate Skill** | High-complexity emergent capability with strict evidence requirements |
+| ○ | `basic` | **Basic Skill** | Primitive, indivisible capability — no prerequisites. |
+| ◇ | `extra` | **Extra Skill** | Emergent pipeline — requires $\ge$ 2 prerequisites. |
+| ◉ | `unique` | **Unique Skill** | Specialized basic capability — no prerequisites, 0 derivatives (graph-isolated). |
+| ◆ | `ultimate` | **Ultimate Skill** | Complex capstone — requires $\ge$ 5 prerequisites and Origin Fusion. |
+
+> [!IMPORTANT]
+> Under the G7 framework, all generic skill nodes in the registry (`registry/nodes/**/*.json`) are **starless** (rank-less). They define abstract capabilities and prerequisites in the DAG. Star ratings (levels `2★` to `6★`, or `1★` for demoted status) are only held by **named implementations** (`registry/named/**/*.md`) representing concrete codebases and artifacts.
 
 ---
 
 ## Basic — Basic Skill ○
 
-Basic skills are the building blocks of everything else. They represent a single, irreducible capability that an agent either has or doesn't.
+Basic skills are the primitive building blocks of the registry. They represent irreducible capabilities that an agent either possesses or does not.
 
 **Rules:**
-- No prerequisites (`prerequisites` must be empty).
-- Can be a prerequisite for extra or ultimate skills.
-- 0★/1★ requires no evidence — it just needs to be catalogued.
-- Higher ranks require evidence like any other skill.
+- Must have no prerequisites (`prerequisites` must be empty).
+- Can be a prerequisite for `extra` or `ultimate` skills.
+- Generic basic skill nodes are **starless**.
+- Named implementations can be claimed at levels `2★` through `6★` depending on their trust magnitude.
 
-**Examples from the canonical graph:**
-
-| ID | Name | Description |
-|---|---|---|
-| `tokenize` | Tokenize | Splits input text into discrete tokens |
-| `retrieve` | Retrieve | Fetches relevant documents from an index |
-| `code-generation` | Code Generation | Produces source code from a specification |
-| `embed-text` | Embed Text | Converts text into a dense vector representation |
-| `web-search` | Web Search | Issues queries to a web search engine |
-| `math-reason` | Math Reason | Solves mathematical problems step by step |
-| `computer-use` | Computer Use | Controls a GUI via screenshots and keyboard/mouse actions |
-| `hypothesis-generate` | Hypothesis Generation | Proposes testable scientific hypotheses |
-
-The full list is in [[Skill Catalogue]].
+**Examples:**
+- `web-search`: Issues queries to a search engine.
+- `code-generation`: Produces source code from a natural-language description.
+- `parse-html`: Extracts elements from raw markup.
 
 ---
 
 ## Extra — Extra Skill ◇
 
-Extra skills emerge when an agent demonstrates multiple basic (or other extra) skills working together in a coherent pipeline.
+Extra skills represent pipeline integrations, emerging when multiple basic or extra skills work in concert to achieve a specific workflow.
 
 **Rules:**
-- Must have **2 or more** prerequisites listed in `registry/gaia.json`.
-- The prerequisite set must plausibly produce the claimed emergent behavior.
-- Evidence requirements start at 3★ (Evolved).
+- Must have **2 or more** prerequisites.
+- The combination must plausibly produce the claimed emergent capability.
+- Generic extra skill nodes are **starless**.
+- Named implementations can be claimed at levels `2★` through `6★`.
 
 **Examples:**
-
-| ID | Name | Prerequisites |
-|---|---|---|
-| `rag-pipeline` | RAG Pipeline | Retrieve · Chunk Document · Embed Text · Score Relevance |
-| `research` | Research | Web Search · Summarize · Cite Sources |
-| `autonomous-debug` | Autonomous Debug | Code Generation · Execute Bash · Error Interpretation |
-| `web-scrape` | Web Scrape | Web Search · Parse HTML · Extract Entities |
-| `plan-and-execute` | Plan and Execute | Route Intent · Plan and Decompose · Tool Select |
-| `conversational-agent` | Conversational Agent | Question Answer · Memory Manage · Route Intent |
-
-The full list (with prerequisites) is in [[Skill Catalogue]].
+- `web-scrape` (requires `web-search` · `parse-html` · `extract-entities`).
+- `rag-pipeline` (requires `retrieve` · `chunk-document` · `embed-text` · `score-relevance` · `tokenize` · `rank`).
+- `autonomous-debug` (requires `code-generation` · `code-execution` · `error-interpretation`).
 
 ---
 
 ## Unique — Unique Skill ◉
 
-Unique skills are basic skills that have reached an elite rank (4★+), are completely graph-isolated (no prerequisites, no derivatives referenced as prerequisites by other nodes), and carry a distinct identity.
+Unique skills are specialized basic capabilities that have achieved a high degree of implementation isolation.
 
 **Rules:**
 - Must have no prerequisites (`prerequisites` must be empty).
-- Must have reached rank `4★` or above.
-- Must be completely **graph-isolated** (has 0 prerequisites and 0 derivatives referenced as prerequisites by other nodes).
-- Retains its primitive, basic capability structure but has achieved elite status.
+- Must be **graph-isolated** (has 0 derivatives referenced as prerequisites by any other nodes in the graph).
+- Generic unique skill nodes are **starless**.
+- Named implementations require a level of `4★` (Hardened) or above.
 
-**Examples:**
-
-| ID | Name | Rarity | Description |
-|---|---|---|---|
-| `semantic-cache` | Semantic Cache | rare | Stores LLM responses keyed by embedding similarity to serve semantically equivalent queries from cache |
-| `feed-monitoring` | Feed Monitoring | common | Monitors RSS, Atom, blog, or other recurring content feeds, tracks read state, and discovers updates |
-| `few-shot-learning` | Few-Shot Learning | common | Conditions a language model on a small number of input-output demonstrations within the prompt |
-
-The full list is in [[Skill Catalogue]].
+*There are currently no unique generic skill nodes defined on disk in the registry.*
 
 ---
 
 ## Ultimate — Ultimate Skill ◆
 
-Ultimate skills represent the apex of agent capability. They are rare by definition — the evidence bar is strict and maintainer review is required.
+Ultimate skills represent the absolute apex of agent capability. They are complex capstones bundling dozens of generic skills.
 
 **Rules:**
-- Must have **3 or more** prerequisites, which are typically extra skills.
-- Requires a minimum of **3 Class A or B** evidence sources.
-- Requires **2 maintainer approvals** before merge.
-- Must have `status: "validated"` at merge (never `provisional`).
-- Found in fewer than 1% of known agents.
+- Must have **5 or more** prerequisites.
+- Requires **Origin Fusion**: The proposing contributor must hold `origin: true` status on at least 1 of the prerequisite skills in the registry.
+- Requires a minimum of **3 evidence sources** of grade A or B (such as `arxiv` papers, verified benchmarks, or major `github-stars-own` repositories).
+- Generic ultimate skill nodes are **starless**.
+- Named implementations are typically graded at level `5★` (Transcendent) or `6★` (Apex).
+- Requires **2 verifier approvals** from distinct organizations before merge.
+- Must have `status: "validated"` at merge (cannot be merged as `provisional`).
 
-**Canonical ultimates:**
-
-| ID | Display Name | Prerequisites |
-|---|---|---|
-| `autonomous-research-agent` | Wisdom King: Autonomous Research Agent | Research · Knowledge Harvest · Ghostwrite |
-| `recursive-self-improvement` | True Sage: Recursive Self-Improvement | Autonomous Debug · Evaluate Output · Plan and Execute |
-| `multi-agent-orchestration-v` | Grand Conductor: Multi-Agent Orchestration | Plan and Execute · Route Intent · Tool Select |
-| `full-stack-developer` | True Craftsman: Full-Stack Developer | Code Review Pipeline · Automated Testing · Refactor Code |
-| `autonomous-data-scientist` | True Oracle: Autonomous Data Scientist | Data Analysis · Math Reason · Research |
-| `real-time-voice-assistant` | True Herald: Real-Time Voice Assistant | Voice Agent · Memory Manage · Plan and Execute |
-| `scientific-discovery` | True Dragon: Autonomous Scientific Discovery | Hypothesis Generation · Research · Math Reason |
+**Canonical examples:**
+- `founder-mode-orchestration`
+- `multi-topology-orchestration`
+- `superpowers`
 
 ---
 
 ## Adding a New Skill
 
-- **New basic**: the definition must be indivisible — if it can be decomposed into 2 distinct capabilities, it's an extra skill.
-- **New extra**: list every prerequisite; the combination must produce emergent behavior that no single prerequisite alone provides.
-- **New ultimate**: prepare 3 Class A/B evidence sources before submitting.
+- **New Basic**: The definition must be indivisible. If it can be decomposed into separate capabilities, it must be modeled as an extra skill.
+- **New Extra**: List all prerequisites; the combination must produce emergent behavior that no single prerequisite alone provides.
+- **New Ultimate**: Ensure you satisfy the 5-prerequisite floor and Origin Fusion rule, and compile at least 3 high-grade evidence sources.
 
-→ See [[Contributing]] for the full submission process.
+→ See [[Contributing]] for the submission and review process.

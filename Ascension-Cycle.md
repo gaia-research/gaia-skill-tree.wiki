@@ -12,7 +12,7 @@ Your Repo                    Registry
 gaia scan          →  detects skills in your code
 gaia push          →  registry-for-review/skill-batches/<id>.json  (pending)
                              │
-                    Maintainer reviews PR
+                    Maintainer reviews issue
                              │
                        ┌─────▼──────┐
                        │  awakened  │   ← accepted into the graph at 1★
@@ -24,9 +24,9 @@ gaia push          →  registry-for-review/skill-batches/<id>.json  (pending)
                        │   named    │   ← contributor claims it (2★+)
                        └────────────┘
                              │
-                    Evidence accumulates
+                    Evidence accumulates (G7 Trust Magnitude)
                              │
-                    3★ → 4★ → 5★ → 6★ ★
+                    3★ → 4★ → 5★ → 6★ ★ (Apex)
 ```
 
 ---
@@ -59,7 +59,7 @@ Accepted skills are added to `registry/nodes/` with `level: "1★"` and `status:
 
 ## Stage 3: Named
 
-Once a skill is awakened, the contributor who discovered it (or anyone else) can publish a named implementation:
+Once a skill is awakened (1★), the contributor who discovered it (or anyone else) can publish a named implementation:
 
 ```bash
 gaia propose web-search --target yourname/my-skill
@@ -83,11 +83,16 @@ Named skills must be 2★ or above. 0★/1★ is reserved for generic, unclaimed
 
 After a skill is in the graph, its rank advances through evidence:
 
-1. Submit a **reclassification PR** with new evidence entries in the corresponding file under `registry/nodes/`.
-2. CI validates the evidence class and level (rank) combination.
-3. A maintainer approves; the skill's `level` field is updated.
+1. Submit a **reclassification PR** (or calibrate level with `gaia dev calibrate`) with new evidence entries in the corresponding file under `registry/nodes/` (or `registry/named/`).
+2. Add evidence via `gaia dev evidence` or direct JSON/frontmatter edits.
+3. CI validates the evidence type, grade, and level (rank) combination.
+4. A maintainer approves; the skill's `level` field is updated.
 
-Ultimate skills (`◆`) require 3 Class A/B sources and 2 maintainer approvals to be accepted at any rank.
+Under the G7 Trust Taxonomy model, evidence is evaluated on two axes:
+- **Evidence Type** (provenance of the demonstration)
+- **Evidence Grade** (S/A/B/C quality grade, derived from its `trustNumber`).
+
+Ultimate skills (`◆`) require ≥ 5 prerequisites, Origin Fusion, and ≥ 10k repository stars. Reaching 6★ (Apex) requires passing the 6 active predicates of the G7 Apex gate.
 
 ---
 
@@ -121,5 +126,5 @@ gaia propose autonomous-debug --target devin-ai/autonomous-swe
 registry/named/devin-ai/autonomous-swe.md
   { origin: true, level: "3★", genericSkillRef: "autonomous-debug" }
        ↓
-Evidence PR → 3★ → 4★ → ...
+Evidence PR / gaia dev calibrate / gaia dev evidence → 3★ → 4★ → ...
 ```

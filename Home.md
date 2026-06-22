@@ -1,8 +1,8 @@
 # Gaia — AI Agent Skill Registry
 
-> The open, evidence-backed skill graph for AI agents — collect, evolve, and fuse capabilities into something legendary.
+> The open, evidence-backed skill graph for AI agents — collect, evolve, and fuse capabilities.
 
-Gaia is a community-maintained map of every capability an AI agent can demonstrate. Skills start as basic primitives, combine into extra skills, and fuse into ultimate emergent abilities. Everything is tracked in a single versioned JSON graph, with evidence requirements and contributor attribution at every step.
+Gaia is a community-maintained map of every capability an AI agent can demonstrate. Skills start as basic primitives, combine into extra skills, and fuse into ultimate emergent abilities (capstone suites). Everything is tracked in a single versioned JSON graph, with evidence requirements and contributor attribution at every step.
 
 ---
 
@@ -28,7 +28,7 @@ Gaia is a community-maintained map of every capability an AI agent can demonstra
 ## The Graph at a Glance
 
 ```
-GAIA SKILL REGISTRY  v3.11.12
+GAIA SKILL REGISTRY  v5.1.1
 ═══════════════════════════════════════════════════════════════════
 
 ◆ Wisdom King: Autonomous Research Agent  [6★ Transcendent ★]
@@ -51,11 +51,11 @@ GAIA SKILL REGISTRY  v3.11.12
 | Symbol | Type | Stars (Ranks) | Min Evidence |
 |---|---|---|---|
 | ○ Basic | Primitive, indivisible capability | 0★ (Unawakened) → 1★ (Awakened) | None |
-| ◇ Extra | Emerges from combining 2+ basic skills | 2★ (Named) → 3★ (Evolved) → 4★ (Hardened) | C → B → B/A |
-| ◉ Unique | Elite graph-isolated basic skill | 4★ (Hardened) → 5★ (Transcendent) → 6★ (Transcendent ★) | B/A → A → A + peer review |
-| ◆ Ultimate | High-complexity emergent capability | 5★ (Transcendent) → 6★ (Transcendent ★) | A → A + peer review |
+| ◇ Extra | Emerges from combining 2+ basic skills | 2★ (Named) → 3★ (Evolved) → 4★ (Hardened) | Grade C → Grade B → Grade B |
+| ◉ Unique | Elite graph-isolated basic skill | 4★ (Hardened) → 5★ (Transcendent) → 6★ (Transcendent ★) | Grade B → Grade B → Grade S + G7 gate |
+| ◆ Ultimate | High-complexity emergent capability | 5★ (Transcendent) → 6★ (Transcendent ★) | Grade B → Grade S + G7 gate |
 
-Each demerit demotes the skill by one star (floored at 1★, valid for 2★ and above only).
+Each demerit demotes the skill by one star (floored at 0★, valid for 2★ and above only).
 
 ---
 

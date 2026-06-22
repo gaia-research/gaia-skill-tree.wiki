@@ -50,7 +50,7 @@ For registry development, clone and install editable:
 ```bash
 git clone https://github.com/mbtiongson1/gaia-skill-tree.git
 cd gaia-skill-tree
-pip install -e ".[embeddings]"
+pip install -e ".[embeddings,dev,docs]"
 ```
 
 ---
@@ -76,8 +76,6 @@ To instantly pull the latest registry data and update the core CLI, use:
 gaia update
 ```
 
-> **Note:** Semantic search users must manually update embeddings by running `pip install gaia-cli[embeddings] --upgrade` if required. `gaia update` alone handles the core tools in seconds.
-
 ---
 
 ## Step 4 — Scan your repo
@@ -88,8 +86,8 @@ gaia scan
 
 Gaia walks your `scanPaths`, matches code patterns against the canonical skill graph, and prints:
 
-- Detected canonical skills with rank-colored display
-- Fusion diagrams for combination candidates
+- Detected canonical skills with rank-colored display.
+- Fusion diagrams for combination candidates.
 
 ---
 
@@ -119,7 +117,7 @@ Your batch enters the [[Ascension Cycle]]:
 gaia push → intake PR (pending) → reviewed → awakened → named
 ```
 
-Maintainers triage intake PRs and promote accepted skills into `registry/gaia.json`.
+Maintainers triage intake PRs and promote accepted skills into `registry/nodes/`.
 
 ---
 

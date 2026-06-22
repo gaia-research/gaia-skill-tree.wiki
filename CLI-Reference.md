@@ -1,78 +1,55 @@
 # CLI Reference
 
-Complete reference for every `gaia` command.
-
-**Install:**
-
-```bash
-pip install gaia-cli
-# or
-npm install -g @gaia-registry/cli
-```
-
-For registry development, install editable:
-
-```bash
-git clone https://github.com/mbtiongson1/gaia-skill-tree.git
-cd gaia-skill-tree
-pip install -e ".[embeddings]"
-```
+The command-line interface is the primary tool for interacting with the Gaia registry.
 
 ---
 
 ## Global Options
 
-| Option | Description |
-|---|---|
-| `--registry PATH` | Path to a local Gaia registry checkout. Defaults to auto-resolved local or global registry. |
-| `--global`, `-g` | Use global `GAIA_HOME` registry, ignoring any local `.gaia/` config. |
-| `--version`, `-v` | Print the Gaia CLI version and exit. |
-| `--canon` | Show canonical registry data instead of local-first view. |
+The following options apply to all `gaia` commands:
+
+- `--registry PATH`: Path to a local Gaia registry checkout. Defaults to auto-resolved local or global registry.
+- `--global`, `-g`: Use global `GAIA_HOME` registry, ignoring any local `.gaia/` config.
+- `--version`, `-v`: Print the Gaia CLI version and exit.
+- `--tui`: Launch the TUI (Terminal User Interface).
+- `--canon`: Show canonical registry data instead of local-first view.
+- `-h`, `--help`: Show the help message and exit.
 
 ---
 
 ## `gaia init`
 
-Creates or updates `.gaia/config.json` in the current directory.
+Initialize a local `.gaia/config.json` configuration file, scan repository.
 
 ```bash
-gaia init
-gaia init --user your-username
-gaia init --user your-username --scan src --scan scripts --yes
+gaia init [--user USER] [--registry-ref REGISTRY_REF] [--scan SCAN] [--yes] [--force] [--auto-prompt-combinations]
 ```
 
-| Flag | Description |
-|---|---|
-| `--user NAME` | GitHub username to write into config |
-| `--scan PATH` | Path to scan; repeat for multiple paths |
-| `--yes` | Use non-interactive defaults |
-
-Edit `gaiaUser` (your GitHub username) and `scanPaths` before running `gaia scan`.
+- `--user USER`: Gaia username to write into config.
+- `--scan SCAN`: Path to scan; repeat for multiple paths.
+- `--yes`, `-y`: Use non-interactive defaults.
+- `--force`: Overwrite existing configuration.
+- `--auto-prompt-combinations`: Enable automatic prompts for detected skill combinations.
 
 ---
 
 ## `gaia scan`
 
-Scans configured paths and reports detected canonical skills and possible fusions.
+Scan local files for skill indicators/signatures, reporting what skills are present in code.
 
 ```bash
-gaia scan
-gaia scan --quiet
-gaia scan --auto-promote
+gaia scan [--quiet] [--json] [--all]
 ```
 
-| Flag | Description |
-|---|---|
-| `--quiet` | Suppress scan output; only show notifications |
-| `--auto-promote` | Promote every scan-recommended candidate after scanning |
-
-Output: count and list of detected canonical skill IDs, combination candidates, and fusion diagrams. Writes `generated-output/promotion-candidates.json` and renders your tree to `generated-output/tree.{html,md}`.
+- `--quiet`: Suppress scan output; only show notifications.
+- `--json`: Output scan results as JSON.
+- `--all`: Scan globally installed skills in addition to the local repository.
 
 ---
 
 ## `gaia pull`
 
-Refreshes registry data from origin.
+Re-fetch the remote skill registry and download the latest assets to local cache.
 
 ```bash
 gaia pull
@@ -82,194 +59,167 @@ gaia pull
 
 ## `gaia update`
 
-Pulls the latest registry and reinstalls the CLI.
+Update the local registry metadata (alias for pull/sync).
 
 ```bash
 gaia update
 ```
 
-Equivalent to `gaia pull` + `pip install --upgrade gaia-cli` (with `pipx` fallback). Run this to stay current without reinstalling manually.
-
 ---
 
 ## `gaia tree`
 
-Shows your Gaia skill tree with rank-colored display.
+Prints/renders the skill tree or DAG, either local or global, optionally showing named skills.
 
 ```bash
-gaia tree
-gaia tree --named
-gaia tree --title
+gaia tree [--named] [--title] [--canon] [--check] [--custom] [--all]
 ```
 
-| Flag | Description |
-|---|---|
-| `--named` | Show only skills that have a named implementation |
-| `--title` | Show display name instead of slash command / contributor ID |
+- `--named`: Show only skills that have a named implementation.
+- `--title`: Show display name instead of slash command / contributor ID.
+- `--canon`: Show canonical registry data instead of custom skills only.
+- `--check`: Self-test: print all tier glyphs and rank chips in resolved token colors.
+- `--custom`: Show only custom skills (default).
+- `--all`, `-a`: Show all prerequisites including unowned (/??? entries).
 
 ---
 
 ## `gaia push`
 
-Builds a skill batch from the current scan and writes it to the registry for review.
+Pushes the scanned local skills to the review intake (registry-for-review), creates a PR.
 
 ```bash
-gaia push --dry-run    # preview without writing
-gaia push              # write batch + open a draft PR
-gaia push --no-pr      # write batch without opening a PR
+gaia push [--dry-run] [--no-issue] [--yes] [--allow-unsafe] [--reason REASON]
 ```
 
-| Flag | Description |
-|---|---|
-| `--dry-run` | Print the batch JSON to stdout without writing files |
-| `--no-pr` | Write the intake record without attempting to open a GitHub PR |
-
-The batch is written to `registry-for-review/skill-batches/<batchId>.json`. Each proposed skill gets `"lifecycle": "pending"`.
+- `--dry-run`: Print the skill batch without writing it.
+- `--no-issue`: Write intake record without creating a GitHub issue.
+- `--yes`, `-y`: Skip confirmation prompts.
+- `--allow-unsafe`: Override the security scanner block on high-severity findings (requires `--reason`).
+- `--reason REASON`: Document an --allow-unsafe override for the audit trail.
 
 ---
 
 ## `gaia propose`
 
-Proposes a single canonical skill as a named PR. Interactive by default.
+Claims a skill (especially Ultimate skill) with an implementation repo or PR.
 
 ```bash
-gaia propose web-search
-gaia propose /autonomous-debug --target yourname/my-debugger
-gaia propose recursive-self-improvement --ultimate
+gaia propose <skillId> [--target TARGET] [--ultimate] [--yes] [--no-pr]
 ```
 
-| Argument/Flag | Description |
-|---|---|
-| `skillId` | Canonical skill ID (accepts `/skill-id` form) |
-| `--target NAME` | Named skill target in `contributor/skill-name` format |
-| `--ultimate` | Require that the selected skill is ultimate |
-| `--yes` | Use defaults without interactive prompts |
-| `--no-pr` | Write intake proposal without opening a PR |
+- `skillId`: Canonical skill ID (accepts `/skill-id` form).
+- `--target TARGET`: Named skill target in `contributor/skill-name` format.
+- `--ultimate`: Require that the selected skill is ultimate.
+- `--yes`, `-y`: Use defaults without interactive prompts.
+- `--no-pr`: Write intake proposal without opening a PR.
 
 ---
 
 ## `gaia appraise`
 
-Inspects a skill plaque with status, rank, demerits, evidence, and available actions.
+Shows details about a skill, its prerequisites, and trust metrics (like Trust Magnitude, evidence list, etc.).
 
 ```bash
-gaia appraise
-gaia appraise web-search
-gaia appraise autonomous-debug
+gaia appraise [skillId]
 ```
 
-If no `skillId` is given, appraises the most recently touched skill. Shows effective rank (accounting for demerits), evidence entries, and promotion eligibility.
+- `skillId`: Skill ID to appraise (default: most recent).
 
 ---
 
 ## `gaia promote`
 
-Promotes a skill eligible for rank-up based on the last scan.
+Promotes a skill (ranks up / levels up) by evaluating its evidence and updating status/level.
 
 ```bash
-gaia promote
-gaia promote web-search
-gaia promote --all
-gaia promote web-search --name "Web Search"
+gaia promote [skillId] [--all] [--unique] [--name NAME]
 ```
 
-| Argument/Flag | Description |
-|---|---|
-| `skillId` | Skill ID to promote (default: most recent candidate) |
-| `--all` | Promote every candidate from the last scan |
-| `--name NAME` | Optional display name for the promoted skill |
+- `skillId`: Skill ID to promote.
+- `--all`: Promote every candidate from the last scan.
+- `--unique`: Promote a basic skill to unique type (4★+ graph-isolated with named impl).
+- `--name NAME`: Optional display name for the promoted skill.
 
 ---
 
 ## `gaia fuse`
 
-Confirms a skill combination or promotion candidate.
+Fuses prerequisites into an Extra or Ultimate skill (registers fusion).
 
 ```bash
-gaia fuse
-gaia fuse rag-pipeline
-gaia fuse rag-pipeline --name "My RAG Pipeline"
+gaia fuse [skillId] [--name NAME] [--skills SKILLS] [--delete]
 ```
 
-| Argument/Flag | Description |
-|---|---|
-| `skillId` | Skill ID to fuse or promote |
-| `--name NAME` | Optional display name |
-
-`skillId` must be in your pending combination candidates, populated by `gaia scan`.
+- `skillId`: Skill ID to fuse or promote.
+- `--name NAME`: Optional display name for the skill.
+- `--skills SKILLS`: Comma-separated list of skills to combine for a custom fusion.
+- `--delete`: Delete an existing custom fusion.
 
 ---
 
 ## `gaia stats`
 
-Shows registry health at a glance — skill counts by type and rank, evidence coverage, and pending review items.
+Prints registry statistics (number of basic, extra, unique, ultimate skills, etc.).
 
 ```bash
-gaia stats
+gaia stats [--canon]
 ```
+
+- `--canon`: Show canonical registry data instead of local-first view.
 
 ---
 
 ## `gaia graph`
 
-Generates and opens the Gaia skill graph.
+Exports the skill graph as HTML, SVG, or JSON, or opens it.
 
 ```bash
-gaia graph
-gaia graph --format svg
-gaia graph --format json -o my-graph.json --no-open
+gaia graph [--format {html,svg,json}] [-o OUTPUT] [--open] [--no-open] [--custom] [--canon] [--all]
 ```
 
-| Flag | Description |
-|---|---|
-| `--format html\|svg\|json` | Graph artifact format (default: `html`) |
-| `-o PATH` | Output path (default: `registry/render/gaia.html`) |
-| `--no-open` | Generate without opening the file |
+- `--format {html,svg,json}`: Graph encoding format.
+- `-o`, `--output OUTPUT`: Output path.
+- `--open`: Open the generated graph.
+- `--no-open`: Do not open the generated graph.
+- `--custom`: Only include custom skills in the graph.
+- `--canon`: Show canonical registry graph instead of custom skills only.
+- `--all`, `-a`: Include unowned prerequisite nodes in the graph.
 
 ---
 
 ## `gaia skills`
 
-Browse and manage named skills.
+Browse, search, install, or update named skills.
 
 ```bash
-gaia skills list
-gaia skills list --exclude-pending
-gaia skills search "autonomous research"
-gaia skills info karpathy/autoresearch
-gaia skills install karpathy/autoresearch
-gaia skills install karpathy/autoresearch --global
-gaia skills install karpathy/autoresearch --local
-gaia skills uninstall karpathy/autoresearch
+gaia skills <list|search|info|install|update|uninstall>
 ```
 
-| Subcommand | Description |
-|---|---|
-| `list` | List all available named skills |
-| `search <query>` | Search named skills by name or description |
-| `info <skill_id>` | Show full details for a named skill |
-| `install <skill>` | Install a named skill (accepts ID, catalogRef, or bare slug) |
-| `uninstall <skill_id>` | Uninstall a named skill |
-
-`--global` installs to `~/.gaia/skills/`; `--local` installs to `.gaia/skills/` in the current project.
+- `gaia skills list [--exclude-pending]`
+- `gaia skills search <query> [--exclude-pending]`
+- `gaia skills info <skill_id> [--exclude-pending]`
+- `gaia skills install <skill> [--global | --local]`
+- `gaia skills update`
+- `gaia skills uninstall <skill_id>`
 
 ---
 
 ## `gaia mcp`
 
-Runs the bundled Gaia MCP server.
+Start the Gaia MCP (Model Context Protocol) server, which exposes the skill registry to AI tools and IDE integrations via stdio.
 
 ```bash
 gaia mcp
 ```
 
-For agent-specific config and environment variables, see [[MCP Server]].
+*(Note: Requires building the server first: run `npm run build` inside `packages/mcp/`)*
 
 ---
 
 ## `gaia version`
 
-Prints the Gaia CLI version.
+Print the version of the Gaia CLI and registry.
 
 ```bash
 gaia version
@@ -279,34 +229,104 @@ gaia version
 
 ## `gaia release`
 
-Bumps release version files (maintainers only).
+Bumps the registry version across all manifests.
 
 ```bash
-gaia release patch
-gaia release minor
-gaia release major
+gaia release [--sync] [--no-push] {patch,minor,major}
 ```
+
+> [!WARNING]
+> `gaia release` is DEPRECATED and will be removed in v7.0.0. Use `gaia dev release` instead.
 
 ---
 
 ## `gaia docs`
 
-Documentation maintenance commands.
+Build generated documentation regions.
 
 ```bash
-gaia docs build          # regenerate generated documentation regions
-gaia docs build --check  # fail if docs are stale without writing
+gaia docs build [--check]
 ```
+
+> [!WARNING]
+> `gaia docs build` is DEPRECATED and will be removed in v7.0.0. Use `gaia dev docs` instead.
 
 ---
 
 ## Environment and Config
 
-| File / Variable | Purpose |
-|---|---|
-| `.gaia/config.json` | Per-project config (user, registry ref, scan paths) |
-| `registry-for-review/skill-batches/` | Intake batch records written by `gaia push` |
-| `generated-output/` | Local scan and render output (gitignored) |
-| `~/.gaia/skills/` | Global named skill cache |
-| `GAIA_USER` | GitHub username used by the MCP server |
-| `GITHUB_TOKEN` | Optional token for PR tools in the MCP server |
+- `GAIA_HOME` / `GAIA_REGISTRY`: Directory containing the active Gaia registry checkout.
+- `GAIA_USER`: GitHub username used by the MCP server and CLI.
+- `GITHUB_TOKEN`: Optional GitHub Personal Access Token to enable PR creations and API lookups.
+- `~/.gaia/config.toml`: Local Gaia configuration (user, registry reference, etc.).
+
+---
+
+## Quick Reference
+
+<!-- gaia:cli-start -->
+## Quick Reference
+
+The complete `gaia --help` output:
+
+```text
+usage: gaia [-h] [--registry REGISTRY] [--global] [--version]
+            {help,init,scan,fetch,pull,update,install,uninstall,share,tree,push,propose,version,whoami,login,logout,reset,graph,stats,appraise,promote,fuse,lookup,path,dev,skills}
+            ...
+
+Gaia Registry CLI
+
+options:
+  -h, --help           show this help message and exit
+  --registry REGISTRY  Path to a local Gaia registry checkout. Defaults to auto-resolved local or
+                       global registry.
+  --global, -g         Use global GAIA_HOME registry, ignoring any local .gaia/ config.
+  --version, -v        Print the Gaia CLI version and exit.
+  --tui                Launch the TUI (Terminal User Interface).
+  --canon              Show canonical registry data instead of local-first view.
+
+Getting started:
+  gaia init [--user <name>] [--scan <path>] [--yes] [-y]
+  gaia scan [--quiet]
+  gaia push [--dry-run] [--no-issue]
+  gaia                        Open command selector
+  gaia skills                 Launch skills explorer (TUI)
+
+Daily commands:
+  gaia tree [--named] [--title]
+  gaia promote [<skillId>] [--all] [--name <name>]
+  gaia appraise [<skillId>]
+  gaia stats
+  gaia pull
+  gaia fuse <skillId> [--name <name>]
+  gaia path <skillId> [--owned-only] [--json]
+  gaia lookup <skillId>
+  gaia graph [--format html|svg|json] [-o <path>] [--no-open]
+  gaia propose [<skillId>] [--ultimate] [--target <name>] [--no-pr]
+
+Skills:
+  gaia skills <list|search|info|install|uninstall>
+  gaia skills list [--exclude-pending]
+  gaia skills search <query> [--exclude-pending]
+  gaia skills info <skill_id> [--exclude-pending]
+  gaia skills install <skill> [--global | --local]
+  gaia skills uninstall <skill_id>
+
+Share:
+  gaia share [--user <name>] [-o <path>] [--stdout]
+  gaia install <bundle.json|url>   Preview & install a shared tree (guided)
+
+Utilities:
+  gaia whoami
+  gaia login                    Sign in with GitHub (device flow)
+  gaia logout                   Sign out of GitHub (clears the local token)
+  gaia version
+  gaia update
+  gaia mcp
+  gaia release <patch|minor|major>
+  gaia docs build [--check]
+
+Maintainer commands:  gaia dev --help
+
+```
+<!-- gaia:cli-end -->

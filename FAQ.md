@@ -8,7 +8,7 @@ Common questions and gotchas.
 
 **Q: Where do I start?**
 
-Read [[Initiates Rite]]. The short version: `pip install gaia-cli`, `gaia init --user your-username` in your project, `gaia update`, `gaia scan`, and `gaia push`.
+Read [[Initiates Rite]]. The short version: `pip install gaia-cli`, run `gaia init --user your-username` in your project, `gaia scan` to detect capabilities, and `gaia push` to submit them for review.
 
 ---
 
@@ -32,7 +32,7 @@ Your Python scripts directory isn't on your `PATH`. Solutions:
 
 **Q: What's the difference between `basic`, `extra`, `unique`, and `ultimate`?**
 
-See [[Skill Types]]. Short version: basic = primitive (no parts), extra = combination of 2+ others, unique = elite graph-isolated basic capability, ultimate = apex emergent capability found in <1% of agents.
+See [[Skill Types]]. Short version: basic = primitive (no parts), extra = combination of 2+ others, unique = elite graph-isolated basic capability, ultimate = apex emergent capability (capstone suite).
 
 ---
 
@@ -51,7 +51,7 @@ gaia skills search "natural language to SQL"
 gaia skills search "crawling"
 ```
 
-If a matching skill exists, consider a reclassification PR (to raise the rank) instead of a new skill PR.
+If a matching skill exists, consider adding a new named implementation for it rather than a new generic skill.
 
 ---
 
@@ -66,9 +66,10 @@ No. All skill definitions must be agent-agnostic. Describe *what the agent does*
 Neither! Under the modular repository design, `registry/gaia.json` is a generated consolidated graph file. You should never edit it directly.
 
 - **Via `gaia push`:** You push an intake batch; maintainers promote accepted skills into the `registry/nodes/` directory.
-- **Direct PR:** Fork the repo, edit individual skill files under `registry/nodes/**/*.json` (or named skills under `registry/named/`), then open a PR. The pre-commit hooks will automatically assemble `registry/gaia.json`.
+- **Review Curation:** Reviewers use CLI meta shift commands (like `gaia dev add`, `gaia dev merge`, `gaia dev split`, `gaia dev evidence`) to make registry updates. These update the modular node files under `registry/nodes/` and auto-log timeline events.
+- **Pre-commit hooks:** Automatically handle `gaia.json` assembly and doc regeneration at commit time.
 
-**Never edit** `registry/gaia.json`, generated docs under `docs/`, or generated indexes — they are managed by the build pipelines.
+**Never edit** `registry/gaia.json`, generated docs under `docs/`, or generated indexes directly — they are managed by build pipelines.
 
 ---
 
@@ -76,7 +77,7 @@ Neither! Under the modular repository design, `registry/gaia.json` is a generate
 
 **Q: What is a demerit?**
 
-A demerit is a schema-validated flag that demotes a skill's *effective rank* (the stars axis) by one star. There are three canonical demerit IDs: `niche-integration`, `experimental-feature`, and `heavyweight-dependency`. Demerits are only valid on skills at 2★ and above, and the effective rank is floored at 1★.
+A demerit is a schema-validated flag that demotes a skill's *effective rank* (the stars axis) by one star. There are four canonical demerit IDs: `broken-evidence`, `niche-integration`, `experimental-feature`, and `heavyweight-dependency`. Demerits are only valid on skills at 2★ and above, and the effective rank is floored at 0★.
 
 **Q: How do I see a skill's demerits?**
 
@@ -92,13 +93,13 @@ The skill plaque shows claimed rank, active demerits, and computed effective ran
 
 **Q: What's the difference between a generic skill and a named skill?**
 
-A generic skill is an abstract definition (`web-scrape` in `registry/gaia.json`). A named skill is a real, attributed implementation (`karpathy/autoresearch` in `registry/named/`). You install named skills via `gaia skills install`. See [[Named Skills]].
+A generic skill is an abstract definition (`web-scrape` in `registry/nodes/`). A named skill is a real, attributed implementation (`karpathy/autoresearch` in `registry/named/`). You install named skills via `gaia skills install`. See [[Named Skills]].
 
 ---
 
-**Q: I want to publish my implementation. Do I need 1★ in `registry/gaia.json` first?**
+**Q: I want to publish my implementation. Do I need 1★ in the registry first?**
 
-Yes. The generic skill must be awakened (1★ in `registry/gaia.json`) before you can claim a named slot for it.
+Yes. The generic skill must be awakened (1★ in the registry nodes) before you can claim a named slot for it.
 
 ---
 
@@ -114,7 +115,7 @@ The old `gaia install` command is replaced by the `gaia skills` subcommand famil
 
 **Q: Can two people publish named skills for the same generic skill?**
 
-Yes — that's the bucket system. The first person gets `origin: true`, but there's no limit on the number of implementations per bucket. See [[Named Skills#Bucket System]].
+Yes — that's the bucket system. The highest-rated named skill implementation in a bucket earns **Origin** status, but there's no limit on the number of implementations per bucket. See [[Named Skills#Bucket System]].
 
 ---
 
@@ -122,12 +123,12 @@ Yes — that's the bucket system. The first person gets `origin: true`, but ther
 
 **Q: CI is failing with "generated files differ". What does that mean?**
 
-You edited `registry/gaia.json` but didn't regenerate the derived files. Run:
+You edited registry source nodes but didn't regenerate the derived Class S site files in `docs/`. Run:
 
 ```bash
-gaia docs build
-git add registry/ docs/
-git commit -m "chore: regenerate projections"
+gaia dev docs
+git add docs/graph/
+git commit -m "chore: regenerate docs"
 ```
 
 The pre-commit hook automates this if you've installed it:
@@ -152,10 +153,10 @@ Yes. Install with `claude mcp add gaia -- npx @gaia-registry/mcp-server` for Cla
 
 | Edit freely | Never touch (generated) |
 |---|---|
-| `registry/nodes/**/*.json` | `registry/gaia.json` |
+| `registry/nodes/**/*.json` (via CLI) | `registry/gaia.json` |
 | `registry/named/` | `registry/named-skills.json` |
 | `registry-for-review/` | `docs/tree.md` |
-| `skill-trees/` | `docs/index.html` (and other generated docs) |
+| `skill-trees/` (via CLI) | `docs/index.html` (and other generated docs) |
 | `registry/schema/` | `generated-output/` |
 
 **Q: Where did `graph/`, `intake/`, `users/`, and `mcp-server/` go?**

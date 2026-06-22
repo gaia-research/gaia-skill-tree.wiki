@@ -1,131 +1,157 @@
 # Schema Reference
 
-Authoritative field definitions for every JSON and Markdown schema in the repository. Canonical schema files live in \`registry/schema/\`.
+Authoritative field definitions for every JSON and Markdown schema in the repository. Canonical schema files live in `registry/schema/`.
 
 ---
 
-## \`registry/nodes/\` — Modular Skill Definitions (SOURCE OF TRUTH)
+## `registry/nodes/` — Modular Skill Definitions (SOURCE OF TRUTH)
 
-The canonical source of truth for all skills. Each skill is stored as an individual JSON file within domain-specific subdirectories (e.g., \`registry/nodes/basic/\`).
+The canonical source of truth for all skills. Each skill is stored as an individual JSON file within domain-specific subdirectories (e.g., `registry/nodes/basic/`).
 
 ### Skill Node Structure
 
-\`\`\`jsonc
+```json
 {
-  "id": "web-scrape",            // kebab-case, unique
-  "name": "Web Scrape",          // Title Case display name
-  "type": "extra",               // "basic" | "extra" | "ultimate" | "unique"
-  "level": "3★",                 // "0★" through "6★"
-  "rarity": "common",            // "common" | "uncommon" | "rare" | "epic" | "legendary"
-  "description": "...",          // one or two sentences, agent-agnostic
-  "prerequisites": ["web-search", "parse-html", "extract-entities"],
-  "derivatives": ["knowledge-harvest"],
-  "conditions": "",              // optional prerequisite conditions
-  "demerits": [                  // optional; demotes effective rank by 1★ per entry
-    "niche-integration"          // "niche-integration" | "experimental-feature" | "heavyweight-dependency"
+  "id": "web-scrape",                    // kebab-case, camelCase validation pattern
+  "name": "Web Scrape",                  // Title Case display name
+  "type": "extra",                       // "basic" | "extra" | "unique" | "ultimate"
+  "description": "...",                  // clear, agent-agnostic definition (min 10 chars)
+  "prerequisites": [                     // IDs of parent skill nodes
+    "web-search",
+    "parse-html"
   ],
-  "evidence": [
+  "derivatives": [                       // IDs of child skill nodes
+    "knowledge-harvest"
+  ],
+  "knownAgents": [],                     // list of adopter/demonstrated agent names
+  "status": "validated",                 // "provisional" | "validated" | "disputed" | "deprecated"
+  "createdAt": "2026-04-26",             // ISO 8601 date
+  "updatedAt": "2026-06-23",             // ISO 8601 date
+  "version": "1.0.0",                    // semantic version of this node definition
+  
+  // Optional and recomputed G7 properties:
+  "title": "The Weaver's Shuttle",       // optional lore title
+  "summary": "Fast extraction of data",  // optional brief summary
+  "useCase": "...",                      // optional description of real usage scenario
+  "directives": "...",                   // optional execution constraints
+  "conditions": "",                      // optional fusion condition text
+  "evidence": [                          // array of graded evidence entries
     {
-      "class": "B",              // "A" | "B" | "C"
-      "source": "https://...",
-      "evaluator": "github-username",
-      "date": "2026-05-11",
-      "notes": "..."
+      "type": "github-stars-own",        // evidence type (provenance) from meta.json
+      "grade": "B",                      // recomputed row grade (S|A|B|C), or absent
+      "source": "https://github.com/...", // URL to source evidence
+      "evaluator": "reviewer-user",      // GitHub username of reviewer
+      "date": "2026-06-22",              // ISO date of evaluation
+      "sourceStartedAt": "2026-01-15",   // ISO date repo/publication was first started
+      "notes": "..."                     // evaluation comments
     }
   ],
-  "knownAgents": [],             // GitHub usernames of agents with this skill
-  "status": "provisional",       // "provisional" | "validated" | "disputed" | "deprecated"
-  "createdAt": "2026-04-26",
-  "updatedAt": "2026-05-11",
-  "version": "0.1.0"
+  "verification": {
+    "tier": "community-verified",        // highest verified tier met (or null)
+    "tierEvaluatedAt": "2026-06-23T...", // ISO timestamp of evaluation
+    "firstEvidenceAt": "2026-04-26T..."  // tenure baseline timestamp (first evidence)
+  },
+  "trustMagnitude": 125.4,               // unbounded recomputed G7 Trust Magnitude score
+  "overallTrustGrade": "A",              // recomputed grade (S|A|B|C|ungraded)
+  "provisional": false,                  // true if using the 6-month G7 diversity grace window
+  "provisionalUntil": "2026-12-23"       // date when grace period expires (if provisional)
 }
-\`\`\`
+```
 
-**Type rules:**
-- \`basic\` skills must have empty \`prerequisites\`.
-- \`extra\` skills must have ≥ 2 \`prerequisites\`.
-- \`unique\` skills must have empty \`prerequisites\`, be at \`level\` \`4★\` or above, and be graph-isolated (0 derivatives referenced by other nodes).
-- \`ultimate\` skills must have ≥ 3 \`prerequisites\` and require 3 Class A/B evidence sources.
+> [!IMPORTANT]
+> The legacy `rarity` and `level` fields are completely deprecated and removed from modular skill definitions. Quality is now expressed via `overallTrustGrade` (S/A/B/C/ungraded) derived from the evidence-driven `trustMagnitude` and diversity gates.
 
 ---
 
-## \`registry/gaia.json\` — Canonical Skill Graph (GENERATED)
+## `registry/gaia.json` — Canonical Skill Graph (GENERATED)
 
-This file is now an **auto-generated artifact** used for backward compatibility with the MCP server and external agents. Do not edit this file directly; changes will be overwritten by \`scripts/assemble_gaia.py\`.
+This file is an **auto-generated artifact** compiling the individual modular node definitions into a single contiguous DAG. Do not edit this file directly; changes are overwritten when running compiling scripts.
 
 ### Top-Level
 
 | Field | Type | Description |
 |---|---|---|
-| \`version\` | string | Semantic version of the graph |
-| \`generatedAt\` | string | ISO timestamp of the last assembly |
-| \`skills\` | Skill[] | Consolidated array of all skill nodes from \`registry/nodes/\` |
-| \`edges\` | Edge[] | Generated prerequisite edges (derived from \`prerequisites\` in each node) |
+| `version` | string | Consolidated semantic version of the registry schema |
+| `generatedAt` | string | ISO timestamp of the compile run |
+| `skills` | Array | Flat collection of all consolidated skill nodes |
+| `edges` | Array | Prerequisite connections derived from the `prerequisites` lists |
 
 ---
 
-## \`registry/named/{contributor}/{skill}.md\` — Named Skill
+## `registry/named/{contributor}/{skill}.md` — Named Skill
 
-YAML frontmatter defines the named skill; the Markdown body is human-readable documentation.
+YAML frontmatter defines the named skill metadata; the Markdown body serves as developer-facing implementation documentation.
 
-\`\`\`yaml
+```yaml
 ---
-id: karpathy/autoresearch          # contributor/skill-name
-name: AutoResearch                 # display name
-contributor: karpathy              # GitHub username
-origin: true                       # true = first in this bucket
-genericSkillRef: autonomous-research-agent  # must exist in registry/nodes/
-status: awakened                   # "awakened" | "named"
-level: 4★                          # 2★–6★ (never 0★ or 1★)
-description: >
-  Autonomous research agent that iteratively searches, reads, and
-  synthesizes academic papers into structured summaries.
+id: karpathy/autoresearch                 # unique ID in contributor/skill-name format
+name: AutoResearch                        # display name
+contributor: karpathy                     # GitHub username
+origin: true                              # true if first contributor to map to this genericSkillRef
+genericSkillRef: autonomous-research      # generic skill ID node from registry/nodes/
+status: named                             # "awakened" (contributor draft) | "named" (promoted)
+level: 4★                                 # implementation level rating (2★–6★; 1★ is demote penalty)
+description: Autonomous literature searcher and academic paper synthesizer.
 links:
   github: https://github.com/karpathy/autoresearch
   docs: https://...
+  canonicalRepo: https://github.com/...   # canonical URL for merging fork-star networks
 createdAt: 2026-04-29
-updatedAt: 2026-05-11
+updatedAt: 2026-06-23
 ---
 
 ## Overview
-...
-\`\`\`
+A detailed walkthrough of this specific implementation...
+```
 
-**Validation rules** (\`registry/schema/namedSkill.schema.json\`):
-- \`id\` must match pattern \`^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$\`.
-- \`genericSkillRef\` must resolve to a valid skill node ID.
-- At most one \`origin: true\` per \`genericSkillRef\` bucket.
-- \`level\` must be \`2★\` or above.
-- \`status: awakened\` for contributor submissions; only reviewers set \`status: named\`.
-
----
-
-## \`registry/named-skills.json\` — Named Skill Index (Generated)
-
-Do not edit — regenerated by \`scripts/generateNamedIndex.py\`.
+**Key Validation Rules (`registry/schema/namedSkill.schema.json`):**
+- Contributors must submit as `status: awakened`.
+- `genericSkillRef` must point to an awakened (level $\ge$ 1★) generic node.
+- At most one `origin: true` named skill is permitted per generic skill bucket.
+- The `level` rating must be within `2★` to `6★`.
 
 ---
 
-## \`registry-for-review/skill-batches/{id}.json\` — Skill Batch
+## `registry/named-skills.json` — Named Skill Index (Generated)
 
-Written by \`gaia push\`. One batch per invocation.
-
----
-
-## \`.gaia/config.json\` — Project Config
+An auto-generated JSON lookup map compiled from named markdown files. It maps generic skill IDs (keys) to arrays of their registered named implementation objects (buckets), ordered with `origin: true` implementations appearing first. Do not edit directly.
 
 ---
 
-## \`skill-trees/{username}.json\` — User Skill Tree
+## `registry-for-review/skill-batches/{id}.json` — Skill Batch
+
+Generated when a contributor runs `gaia dev push`. A batch lists proposed changes (skills, fusions, or evidence additions) for review. It follows the schema in `registry/schema/skillBatch.schema.json`.
+
+---
+
+## `.gaia/config.json` — Project Config
+
+Local client configuration file stored in the user's home directory. Tracks project defaults:
+- `gaiaUser`: The default GitHub username of the developer.
+- `registryPath`: Local checkout path of the Gaia Skill Tree repository.
+- `verifiers`: Local verifier configuration.
+
+---
+
+## `skill-trees/{username}.json` — User Skill Tree
+
+Tracks an individual contributor's unlocked skills. Follows the schema in `registry/schema/skillTree.schema.json`.
+- `username`: Contributor's GitHub username.
+- `unlockedSkills`: Dictionary mapping skill IDs to achievement details (unlocked timestamp, level, current overall trust grade).
+- `stats`: Consolidated counts of unlocked basic, extra, unique, and ultimate skills.
 
 ---
 
 ## Edge Schema (Legacy/Generated)
 
-Defined in \`registry/schema/combination.schema.json\`. These are no longer source-of-truth but are generated for the consolidated graph.
+Defined in `registry/schema/combination.schema.json`. Contains prerequisite mapping details. These edges are derived automatically from node properties and assembled into `registry/gaia.json`.
 
 ---
 
 ## Schema Metadata
 
-\`registry/schema/meta.json\` is the single source of truth for nomenclature, theming, and validation rules.
+`registry/schema/meta.json` is the single source of truth for nomenclature, theming, colors, and validation rules. It defines:
+- Level labels (`0★` = Basic, `1★` = Awakened, `2★` = Named, `3★` = Evolved, `4★` = Hardened, `5★` = Transcendent, `6★` = Apex).
+- Minimum prerequisite requirements per skill type (`basic` = 0, `extra` = 2, `unique` = 0, `ultimate` = 5).
+- Evidence Type definitions, weights, and grade floors used by the G7 trust magnitude recomputation scripts.
+- Trust magnitude grade thresholds (`S` $\ge$ 250, `A` $\ge$ 100, `B` $\ge$ 50, `C` $\ge$ 20).

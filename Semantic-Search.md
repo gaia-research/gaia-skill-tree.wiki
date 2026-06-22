@@ -6,64 +6,82 @@
 
 ## Searching Named Skills (All Users)
 
+You can perform simple search operations natively using the Gaia CLI:
+
 ```bash
+# Substring and fuzzy keyword search across named implementations
 gaia skills search "autonomous research agent"
 gaia skills search "code debugging"
+
+# List all local/global installed named skills
 gaia skills list
+
+# View detailed metadata for a specific named skill
 gaia skills info karpathy/autoresearch
 ```
 
-No setup required. Works with any install (`pip install gaia-cli` or npm).
+This works out of the box with any standard installation of the `gaia-cli` and does not require local neural network inference.
 
 ---
 
 ## Embedding-Based Search (Registry Dev)
 
-For semantic similarity search across all generic and named skills, install the embeddings extra from a local registry clone:
+For semantic similarity matching across the entire generic and named skill registry, developers can install the embeddings extension package inside a local clone of the registry:
 
 ```bash
+# Install the CLI package with embeddings dependencies
 pip install -e ".[embeddings]"
 ```
 
-This adds `sentence-transformers` and `numpy`. The model (`all-MiniLM-L6-v2`, ~90 MB) downloads on first use and is cached locally.
+This installs `sentence-transformers` and `numpy`. The pre-trained model (`all-MiniLM-L6-v2`, ~90 MB) is downloaded automatically upon first execution and cached locally in your home directory.
 
-Generate embeddings from the registry root:
+To compute pairwise similarity scores and update the search index, run the compilation scripts from the root of the repository:
 
 ```bash
-python3 scripts/computeEmbeddings.py
+# Recompute pairwise cosine similarities and output index
+python3 scripts/computeSimilarity.py
 ```
 
-Re-run whenever new skills are added to `registry/gaia.json`. The pre-commit hook does this automatically for registry changes if you've installed it via `bash scripts/install-git-hooks.sh`.
+> [!TIP]
+> The git pre-commit hook runs this verification automatically for registry modifications if you have initialized the hooks via `bash scripts/install-git-hooks.sh`.
 
 ---
 
 ## How It Works
 
-1. Each skill is encoded as `"{name}: {description}"` using `all-MiniLM-L6-v2`.
-2. Vectors are stored in `registry/similarity.json`.
-3. Queries are encoded with the same model and ranked by cosine similarity.
+1. **Text Encoding**: Each skill node in the registry is compiled into a single textual representation formatted as `"{name}: {description}"`.
+2. **Embedding Generation**: The text is encoded into a 384-dimensional vector using the local `all-MiniLM-L6-v2` transformer model.
+3. **Similarity Calculation**: Pairwise cosine similarity is computed between all vectors. Pairs scoring above a configurable threshold (default `0.3`) are outputted to the index.
+4. **Graph Persistence**: The similarity index is written directly to `registry/similarity.json`. 
 
-The MCP server reads pre-computed similarity data from `registry/similarity.json` — it never runs the model itself.
+The MCP server and standard CLI queries read this pre-computed `registry/similarity.json` file at runtime to perform instantaneous semantic lookups without incurring neural network inference latency.
 
 ---
 
 ## Model Details
 
-| Property | Value |
+The embedding vectors are generated using the following local model configuration:
+
+| Property | Specification / Value |
 |---|---|
-| Model | `all-MiniLM-L6-v2` |
-| Dimensions | 384 |
-| Max sequence length | 256 tokens |
-| Size on disk | ~90 MB (downloaded once, cached) |
-| Inference device | CPU by default; GPU if available |
-| Network | Fully local after first model download |
+| Model Name | `all-MiniLM-L6-v2` |
+| Output Dimensions | 384 |
+| Max Sequence Length | 256 tokens |
+| Disk Footprint | ~90 MB (cached locally after first fetch) |
+| Device Target | Runs locally on CPU (falls back to CUDA/MPS if available) |
+| Network Dependency | None (100% offline after the initial model download) |
 
 ---
 
 ## Troubleshooting
 
 **`gaia skills search` returns no results:**
-Try a different query — the search is substring/fuzzy for the `skills` subcommand. For semantic search, you need the embeddings install.
+The standard `skills search` command uses fuzzy substring matching. For full semantic search capabilities, make sure you have installed the `[embeddings]` extra and that `registry/similarity.json` has been successfully compiled.
 
-**Embeddings are stale (new skills not appearing):**
-Re-run `python3 scripts/computeEmbeddings.py`. The file is keyed by generation date, not a hash, so stale results won't be detected automatically.
+**Stale Embeddings (New skills do not appear in searches):**
+The search indices are static generated files. When adding new generic nodes under `registry/nodes/` or named markdown implementations under `registry/named/`, you must regenerate the indexes using the build commands:
+```bash
+# Recompile the registry graph and regenerate embeddings
+gaia dev build
+```
+This automatically invokes the embedding generation script and updates `registry/embeddings.json` and `registry/similarity.json`.
