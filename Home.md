@@ -28,7 +28,7 @@ Gaia is a community-maintained map of every capability an AI agent can demonstra
 ## The Graph at a Glance
 
 ```
-GAIA SKILL REGISTRY  v5.4.2
+GAIA SKILL REGISTRY  v5.4.3
 ═══════════════════════════════════════════════════════════════════
 
 ◆ Wisdom King: Autonomous Research Agent  [6★ Transcendent ★]
